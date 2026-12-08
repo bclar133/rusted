@@ -30,9 +30,10 @@ node test-game.cjs
 node test-rootworks.cjs
 node test-flooded.cjs
 node test-water-fx.cjs
+node test-enemy-render.cjs
 ```
 
-These 32 checks cover movement, collisions, level traversal, bridge rotation, checkpoints, pumps, enemies, asset references and changing water animation frames.
+These 34 checks cover movement, collisions, level traversal, bridge rotation, checkpoints, pumps, enemies, asset references and changing water animation frames.
 
 ## Project layout
 
