@@ -36,11 +36,11 @@ class Soundscape{
  }
  waterAmbience(){
   if(!this.context)return;const c=this.context,active=[3,4].includes(world?.plan.chapter)&&screen==='play'&&prefs.audio;
-  const strength=active?Math.max(0,1-world.player.x/1900):0;
+  const strength=active?(world.plan.chapter===4?.28:Math.max(0,1-world.player.x/1900)):0;
   if(strength>0&&!this.waterSource){const buffer=c.createBuffer(1,c.sampleRate*3,c.sampleRate),data=buffer.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=(Math.random()*2-1)*(.7+.3*Math.sin(i/c.sampleRate*2));
    const src=c.createBufferSource(),filter=c.createBiquadFilter(),gain=c.createGain();src.buffer=buffer;src.loop=true;filter.type='lowpass';filter.frequency.value=1150;gain.gain.value=0;src.connect(filter);filter.connect(gain);gain.connect(this.effectsGain);src.start();this.waterSource=src;this.waterGain=gain;}
   if(this.waterGain)this.waterGain.gain.setTargetAtTime(strength*.036,c.currentTime,.3);
-  if(active){const beat=Math.floor(world.time*.75);if(beat!==this.lastDrip){this.lastDrip=beat;if(world.plan.drips.some(d=>Math.abs(d.x-world.player.x)<450)){this.tone(780,.07,.006,'sine',420);this.noise(.035,.004,1600);}}}
+  if(active){const beat=Math.floor(world.time*.75);if(beat!==this.lastDrip){this.lastDrip=beat;if((world.plan.drips||[]).some(d=>Math.abs(d.x-world.player.x)<450)){this.tone(780,.07,.006,'sine',420);this.noise(.035,.004,1600);}}}
  }
  bridgeCreak(duration=.65){
   if(!this.context||!prefs.audio)return;
