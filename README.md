@@ -34,7 +34,7 @@ node test-enemy-render.cjs
 node test-sky.cjs
 ```
 
-These 42 checks cover movement, collisions, level traversal, bridge rotation, checkpoints, pumps, enemies, asset references and changing water animation frames.
+These 43 checks cover movement, collisions, level traversal, bridge rotation, checkpoints, pumps, enemies, asset references and changing water animation frames.
 
 ## Project layout
 

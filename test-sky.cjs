@@ -19,3 +19,11 @@ test('Full route clears ten-enemy encounters, shields, seeds, checkpoints and fi
  }
  assert(w.completed,JSON.stringify({p:w.player,seeds:[...w.seeds],deaths:w.deaths}));assert.equal(w.deaths,0);assert.equal(w.seeds.size,3);assert.equal(w.checkpoint,3);
 });
+
+test('Sky Gardens ambience works with sound enabled and no pipe drip map',()=>{
+ const scope={world:new SkyWorld(),screen:'play',prefs:{audio:true}};
+ const src=fs.readFileSync('dist/game.js','utf8');
+ vm.runInNewContext(src.slice(src.indexOf('class Soundscape{'),src.indexOf('const audio='))+';globalThis.Soundscape=Soundscape;',scope);
+ const audio=new scope.Soundscape();audio.context={currentTime:1};audio.waterSource={};audio.waterGain={gain:{setTargetAtTime(){}}};
+ audio.waterAmbience();assert.equal(audio.lastDrip,0);
+});

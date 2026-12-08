@@ -14,7 +14,7 @@ Implemented from the approved hanging greenhouse and Garden Keeper concepts.
 
 `node test-sky.cjs` covers shield activation, expiration, regrowth, hit absorption, invulnerability, fall behavior, saved state, replay, enemy tells/recovery, changing waterfall frames (including reduced motion), and a controller-driven full route with all ten enemies active, all seeds and checkpoints, and no deaths.
 
-Run the five earlier test scripts as well. Total: 42 checks.
+Run the five earlier test scripts as well. Total: 43 checks.
 
 ## Artwork
 
