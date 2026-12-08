@@ -7,14 +7,15 @@ let W=1280,H=720,dpr=1,world=null,screen='loading',settingsReturn='menu',now=0,a
 const keys={left:false,right:false,jump:false,interact:false},press={jump:false,interact:false};
 const coarse=matchMedia('(pointer:coarse)').matches;
 let prefs=read('moss-machine-settings-v1')||{audio:false,music:.3,effects:.45,reduced:matchMedia('(prefers-reduced-motion:reduce)').matches};
-let saved=read('moss-machine-yard-v1'),rootSaved=read('rusted-rootworks-v1'),floodSaved=read('rusted-flooded-v1');
+let saved=read('moss-machine-yard-v1'),rootSaved=read('rusted-rootworks-v1'),floodSaved=read('rusted-flooded-v1'),skySaved=read('rusted-sky-v1');
+let unlockedSky=!!read('rusted-sky-unlocked')||!!floodSaved?.completed||!!skySaved;
 let unlockedFlood=!!read('rusted-flooded-unlocked')||!!rootSaved?.completed||!!floodSaved;
 let unlockedRoot=!!read('rusted-rootworks-unlocked')||!!saved?.completed||!!rootSaved;
 function read(key){try{return JSON.parse(localStorage.getItem(key)||'null');}catch{return null;}}
 function write(key,data){try{localStorage.setItem(key,JSON.stringify(data));}catch{}}
 function storeGame(){if(!world)return;const ch=world.plan.chapter||1,slot=world.snapshot();
- if(ch===3){floodSaved=slot;unlockedFlood=true;write('rusted-flooded-v1',slot);}else if(ch===2){rootSaved=slot;unlockedRoot=true;write('rusted-rootworks-v1',slot);}else{saved=slot;write('moss-machine-yard-v1',slot);}
- write('rusted-last-chapter',ch);if(world.completed&&ch===1){unlockedRoot=true;write('rusted-rootworks-unlocked',true);}if(world.completed&&ch===2){unlockedFlood=true;write('rusted-flooded-unlocked',true);}
+ if(ch===4){skySaved=slot;unlockedSky=true;write('rusted-sky-v1',slot);}else if(ch===3){floodSaved=slot;unlockedFlood=true;write('rusted-flooded-v1',slot);}else if(ch===2){rootSaved=slot;unlockedRoot=true;write('rusted-rootworks-v1',slot);}else{saved=slot;write('moss-machine-yard-v1',slot);}
+ write('rusted-last-chapter',ch);if(world.completed&&ch===1){unlockedRoot=true;write('rusted-rootworks-unlocked',true);}if(world.completed&&ch===2){unlockedFlood=true;write('rusted-flooded-unlocked',true);}if(world.completed&&ch===3){unlockedSky=true;write('rusted-sky-unlocked',true);}
 }
 
 class Soundscape{
@@ -34,7 +35,7 @@ class Soundscape{
   const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=b;f.type='lowpass';f.frequency.value=cutoff;g.gain.value=volume;s.connect(f);f.connect(g);g.connect(this.effectsGain);s.start();
  }
  waterAmbience(){
-  if(!this.context)return;const c=this.context,active=world?.plan.chapter===3&&screen==='play'&&prefs.audio;
+  if(!this.context)return;const c=this.context,active=[3,4].includes(world?.plan.chapter)&&screen==='play'&&prefs.audio;
   const strength=active?Math.max(0,1-world.player.x/1900):0;
   if(strength>0&&!this.waterSource){const buffer=c.createBuffer(1,c.sampleRate*3,c.sampleRate),data=buffer.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=(Math.random()*2-1)*(.7+.3*Math.sin(i/c.sampleRate*2));
    const src=c.createBufferSource(),filter=c.createBiquadFilter(),gain=c.createGain();src.buffer=buffer;src.loop=true;filter.type='lowpass';filter.frequency.value=1150;gain.gain.value=0;src.connect(filter);filter.connect(gain);gain.connect(this.effectsGain);src.start();this.waterSource=src;this.waterGain=gain;}
@@ -80,24 +81,24 @@ function showScreen(next){
  $('hud').classList.toggle('hidden',!gameVisible);$('objective').classList.toggle('hidden',next!=='play');$('touch').classList.toggle('hidden',!coarse||next!=='play');$('help').classList.toggle('hidden',next!=='play'||now>helpUntil||coarse);$('prompt').classList.add('hidden');
  $('cornerLabel').classList.toggle('hidden',next!=='menu');
  if(next!=='play'){resetKeys();$('toast').classList.remove('visible');}
- if(next==='menu'){$('continue').classList.toggle('hidden',!saved&&!rootSaved&&!floodSaved);$('rootworks').classList.toggle('hidden',!unlockedRoot);$('flooded').classList.toggle('hidden',!unlockedFlood);$('newGame').textContent=saved?'New game':'Start game';$('newGame').classList.toggle('primary',!saved);$('newGame').classList.toggle('quiet',!!saved);}
- if(next==='pause')document.querySelector('#pauseMenu h2').textContent=world?.plan.chapter===3?'Let the waters settle.':world?.plan.chapter===2?'The roots can wait.':'The yard can wait.';
+ if(next==='menu'){$('continue').classList.toggle('hidden',!saved&&!rootSaved&&!floodSaved&&!skySaved);$('rootworks').classList.toggle('hidden',!unlockedRoot);$('flooded').classList.toggle('hidden',!unlockedFlood);$('sky').classList.toggle('hidden',!unlockedSky);$('newGame').textContent=saved?'New game':'Start game';$('newGame').classList.toggle('primary',!saved);$('newGame').classList.toggle('quiet',!!saved);}
+ if(next==='pause')document.querySelector('#pauseMenu h2').textContent=world?.plan.chapter===4?'Let the gardens sway.':world?.plan.chapter===3?'Let the waters settle.':world?.plan.chapter===2?'The roots can wait.':'The yard can wait.';
  if(next==='play')canvas.focus({preventScroll:true});
 }
 function resetKeys(){for(const key in keys)keys[key]=false;press.jump=false;press.interact=false;}
 function startGame(resume=false,chapter=null){
  const ch=chapter||(resume?(read('rusted-last-chapter')||1):1);
- world=ch===3?new FloodWorld(resume?floodSaved:null):ch===2?new RootWorld(resume?rootSaved:null):new MossWorld(LEVEL,resume?saved:null);
+ world=ch===4?new SkyWorld(resume?skySaved:null):ch===3?new FloodWorld(resume?floodSaved:null):ch===2?new RootWorld(resume?rootSaved:null):new MossWorld(LEVEL,resume?saved:null);
  world.viewportWidth=W;world.camera=clamp(world.player.x-W*.4,0,world.plan.world.width-W);hudCache='';particles=[];lastSaveTime=world.time;helpUntil=now+14;audio.unlock();
- document.querySelector('.hud-title span').textContent=['CHAPTER ONE','CHAPTER TWO','CHAPTER THREE'][ch-1];document.querySelector('.hud-title strong').textContent=['The Waking Yard','Rootworks','The Flooded Exchange'][ch-1];showScreen('play');storeGame();
- toast(resume?'Welcome back, little machine.':ch===3?'Mind the wider gaps. Pump water to raise the guided floats.':ch===2?'The bridge is raised. Find its switch and lower it to cross.':'Find three power seeds. Bring the old crossing back to life.',6);
+ document.querySelector('.hud-title span').textContent=['CHAPTER ONE','CHAPTER TWO','CHAPTER THREE','CHAPTER FOUR'][ch-1];document.querySelector('.hud-title strong').textContent=['The Waking Yard','Rootworks','The Flooded Exchange','Sky Gardens'][ch-1];showScreen('play');storeGame();
+ toast(resume?'Welcome back, little machine.':ch===4?'Touch a cyan shield bloom: six seconds of protection, or one hit. Amber seeds power the gardens.':ch===3?'Mind the wider gaps. Pump water to raise the guided floats.':ch===2?'The bridge is raised. Find its switch and lower it to cross.':'Find three power seeds. Bring the old crossing back to life.',6);
 }
 
 function pause(){if(screen!=='play')return;storeGame();$('pauseStats').textContent=`${world.seeds.size}/3 seeds · ${world.caches.size}/2 memories · checkpoint ${world.checkpoint}/3 · ${formatTime(world.time)}`;showScreen('pause');$('resume').focus();}
 function settings(){settingsReturn=screen;showScreen('settings');$('audioEnabled').checked=prefs.audio;$('musicVolume').value=prefs.music*100;$('effectsVolume').value=prefs.effects*100;$('reducedMotion').checked=prefs.reduced;$('closeSettings').focus();}
 function toast(text,duration=3.6){$('toast').textContent=text;toastTime=now+duration;$('toast').classList.add('visible');}
 function updateSound(){audio.update();$('soundSlash').classList.toggle('hidden',prefs.audio);$('sound').setAttribute('aria-label',prefs.audio?'Mute sound':'Turn sound on');write('moss-machine-settings-v1',prefs);}
-$('rootworks').onclick=()=>startGame(false,2);$('flooded').onclick=()=>startGame(false,3);$('nextLevel').onclick=()=>startGame(false,(world.plan.chapter||1)+1);$('newGame').onclick=()=>startGame(false,1);$('continue').onclick=()=>startGame(true);
+$('sky').onclick=()=>startGame(false,4);$('rootworks').onclick=()=>startGame(false,2);$('flooded').onclick=()=>startGame(false,3);$('nextLevel').onclick=()=>startGame(false,(world.plan.chapter||1)+1);$('newGame').onclick=()=>startGame(false,1);$('continue').onclick=()=>startGame(true);
 $('pause').onclick=pause;$('resume').onclick=()=>showScreen('play');$('menuSettings').onclick=settings;$('pauseSettings').onclick=settings;
 $('restartCheckpoint').onclick=()=>{world.spawn();showScreen('play');};
 $('backMenu').onclick=()=>{storeGame();showScreen('menu');};$('completeMenu').onclick=()=>showScreen('menu');$('exploreAgain').onclick=()=>startGame(false,world?.plan.chapter||1);
@@ -129,23 +130,26 @@ function processEvents(){
  for(const e of world.events.splice(0)){
   audio.event(e.type,e.kind);
   if(e.type==='save')storeGame();
-  else if(e.type==='seed'){burst(e.x,e.y);toast(e.count===3?(world.plan.chapter===3?'All three seeds found. Restore the exchange sluice.':world.plan.chapter===2?'All three seeds found. Restore the root pump.':'All three seeds found. Find the power socket.'):`Power seed recovered · ${e.count}/3`,2.8);}
+  else if(e.type==='seed'){burst(e.x,e.y);toast(e.count===3?(world.plan.chapter===4?'All three seeds found. Restore the garden irrigation.':world.plan.chapter===3?'All three seeds found. Restore the exchange sluice.':world.plan.chapter===2?'All three seeds found. Restore the root pump.':'All three seeds found. Find the power socket.'):`Power seed recovered · ${e.count}/3`,2.8);}
   else if(e.type==='checkpoint'){burst(world.player.x,world.player.y-35,'#8cebdc');toast('Checkpoint lit. Your progress is safe.',2.7);}
+  else if(e.type==='shieldBloom'){audio.tone(620,.4,.025,'sine',1040);burst(world.player.x,world.player.y-32,'#b9f7ed');toast('Shield bloom · protected for 6 seconds or one hit',3);}
+  else if(e.type==='shieldBreak'){audio.tone(920,.25,.025,'sine',340);burst(world.player.x,world.player.y-32,'#b9f7ed');toast('Shield absorbed the hit',2);}
+  else if(e.type==='gardenRestore'){audio.event('restore');toast('The gardens are awake. The Heart Engine passage is open.',5);}
   else if(e.type==='route')toast(e.text,4);
   else if(e.type==='waterPump'){toast(e.raised?'Filling basin. The guided float is rising.':'Draining basin. The lower service ledge will reappear.',4);}
   else if(e.type==='sluice'){audio.event('restore');toast('The exchange sluice is restored. The canopy passage is open.',5);}
   else if(e.type==='pump'){audio.event('restore');toast('The root pump is awake. The exchange passage is open.',5);}
   else if(e.type==='restore'){burst(2590,525,'#f6d08b',24);toast('The crossing is awake. Ride the platform to the far bank.',5);}
-  else if(e.type==='cache'){burst(world.player.x,world.player.y-40,'#d8b0f5');toast(world.plan.chapter===3?(e.id==='CACHE A'?'Memory recovered: “We kept the exchange running until the last train left.”':'Memory recovered: “Above the station, the glass gardens are still growing.”'):world.plan.chapter===2?(e.id==='CACHE A'?'Memory recovered: “Roots held the city together after the power failed.”':'Memory recovered: “The pumps still lead to the exchange below.”'):e.id==='CACHE A'?'Memory recovered: “We built these machines to help things grow.”':'Memory recovered: “If the yard wakes, follow the roots below.”',6);}
+  else if(e.type==='cache'){burst(world.player.x,world.player.y-40,'#d8b0f5');toast(world.plan.chapter===4?(e.id==='CACHE A'?'Memory recovered: “The Garden Keeper carried seedlings above the smoke.”':'Memory recovered: “The Heart Engine was built to nurture the city, not consume it.”'):world.plan.chapter===3?(e.id==='CACHE A'?'Memory recovered: “We kept the exchange running until the last train left.”':'Memory recovered: “Above the station, the glass gardens are still growing.”'):world.plan.chapter===2?(e.id==='CACHE A'?'Memory recovered: “Roots held the city together after the power failed.”':'Memory recovered: “The pumps still lead to the exchange below.”'):e.id==='CACHE A'?'Memory recovered: “We built these machines to help things grow.”':'Memory recovered: “If the yard wakes, follow the roots below.”',6);}
   else if(e.type==='notice')toast(e.text);
   else if(e.type==='shutdown')toast(e.reason==='fall'?'A little detour. Rebooting at your checkpoint…':'Energy depleted. Rebooting…',2.1);
   else if(e.type==='enemyDefeat')burst(e.x,e.y-20,'#d4c49b',7);
   else if(e.type==='complete'){
-   const ch=world.plan.chapter||1;document.querySelector('#complete .eyebrow').textContent=['CHAPTER ONE RESTORED','CHAPTER TWO RESTORED','CHAPTER THREE RESTORED'][ch-1];
-   document.querySelector('#complete h2').textContent=['The yard is awake.','The roots are breathing.','The exchange flows again.'][ch-1];
-   document.querySelector('#complete p').innerHTML=['Light returns to the old machinery.<br>Follow the roots into the city below.','The old pump turns again.<br>Beyond the sluice lies the Flooded Exchange.','The station pumps turn steadily.<br>High above, the Glass Canopy awaits.'][ch-1];
-   $('nextLevel').classList.toggle('hidden',ch===3);$('nextLevel').textContent=ch===1?'Enter Rootworks':'Enter the Flooded Exchange';$('exploreAgain').textContent='Replay this chapter';
-   document.querySelector('.next-chapter').innerHTML=ch===3?'NEXT CHAPTER <strong>The Glass Canopy</strong><span>Coming next</span>':ch===2?'NEXT CHAPTER <strong>The Flooded Exchange</strong><span>Ready to explore</span>':'NEXT CHAPTER <strong>Rootworks</strong><span>Ready to explore</span>';
+   const ch=world.plan.chapter||1;document.querySelector('#complete .eyebrow').textContent=['CHAPTER ONE RESTORED','CHAPTER TWO RESTORED','CHAPTER THREE RESTORED','CHAPTER FOUR RESTORED'][ch-1];
+   document.querySelector('#complete h2').textContent=['The yard is awake.','The roots are breathing.','The exchange flows again.','The gardens reach for the light.'][ch-1];
+   document.querySelector('#complete p').innerHTML=['Light returns to the old machinery.<br>Follow the roots into the city below.','The old pump turns again.<br>Beyond the sluice lies the Flooded Exchange.','The station pumps turn steadily.<br>High above, the Sky Gardens await.','Water returns to the hanging gardens.<br>Far below, the Heart Engine is listening.'][ch-1];
+   $('nextLevel').classList.toggle('hidden',ch===4);$('nextLevel').textContent=ch===3?'Enter Sky Gardens':ch===1?'Enter Rootworks':'Enter the Flooded Exchange';$('exploreAgain').textContent='Replay this chapter';
+   document.querySelector('.next-chapter').innerHTML=ch===4?'NEXT CHAPTER <strong>The Heart Engine</strong><span>Coming next</span>':ch===3?'NEXT CHAPTER <strong>Sky Gardens</strong><span>Ready to explore</span>':ch===2?'NEXT CHAPTER <strong>The Flooded Exchange</strong><span>Ready to explore</span>':'NEXT CHAPTER <strong>Rootworks</strong><span>Ready to explore</span>';
    $('completionStats').innerHTML=`<div><strong>${world.seeds.size} / 3</strong>Power seeds</div><div><strong>${world.caches.size} / 2</strong>Memories</div><div><strong>${formatTime(world.time)}</strong>Time</div>`;burst(world.player.x,world.player.y-50,'#e5e9b4',30);showScreen('complete');
   }
  }
@@ -206,10 +210,11 @@ function renderRootworks(){
  for(const q of particles){ctx.globalAlpha=Math.max(0,q.life);ctx.fillStyle=q.color;ctx.fillRect(q.x-cam,q.y,3,3);}ctx.globalAlpha=1;
 }
 function drawLivingActors(s,cam){const p=s.player;
- for(const e of s.enemies){if(e.x<cam-180||e.x>cam+W+180||(e.dead&&e.defeatTime>=1.2))continue;let action='walk',frame=Math.floor(e.animTime*(e.kind==='hauler'?6:12))%8,alpha=1,foot=e.y;
+ for(const e of s.enemies){if(e.x<cam-180||e.x>cam+W+180||(e.dead&&e.defeatTime>=1.2))continue;let action='walk',frame=Math.floor(e.animTime*(e.kind==='hauler'?6:e.kind==='wasp'?18:10))%(A.sprites[e.kind+'_walk']?.count||8),alpha=1,foot=e.y;
  if(['windup','strike','recover'].includes(e.state)){action='attack';frame=e.state==='windup'?Math.min(2,Math.floor(e.timer*3)):e.state==='strike'?4:Math.min(7,5+Math.floor(e.timer*2));}
  if(e.dead){action='attack';frame=Math.min(7,Math.floor(e.defeatTime*8));alpha=Math.max(0,1-e.defeatTime/1.2);}
- if(!e.dead&&e.state==='hurt')alpha=Math.floor(now*20)%2?.45:1;
+ if(!e.dead&&['wasp','fox','sentinel'].includes(e.kind)){action='walk';frame=Math.floor(e.animTime*(e.kind==='wasp'?18:e.kind==='fox'?12:7))%4;}
+ if(!e.dead&&e.state==='hurt')alpha=Math.floor(s.time*20)%2?.45:1;
  if(e.dead){const t=Math.min(1,e.defeatTime);ctx.save();ctx.translate(e.x-cam,foot);ctx.rotate(e.facing*t*.32);ctx.scale(1,1-t*.65);drawSprite(e.kind,action,frame,0,0,e.h,e.facing,alpha);ctx.restore();}else drawSprite(e.kind,action,frame,e.x-cam,foot,e.h,e.facing,alpha);
  if(!e.dead&&e.state==='windup'){rootLamp(e.x-cam,e.y-e.h-10,e.kind==='moth'?'#d8f58d':'#ffd289',4);ctx.fillStyle='#ffdf9c';ctx.textAlign='center';ctx.font='bold 22px sans-serif';ctx.fillText('!',e.x-cam,e.y-e.h-22);
  if(e.kind==='hauler'){ctx.fillStyle='#f7b65d55';ctx.fillRect(e.x+e.facing*65-75-cam,e.y-5,150,5);}}
@@ -356,9 +361,33 @@ function renderFlooded(){
  for(const q of particles){ctx.globalAlpha=Math.max(0,q.life);ctx.fillStyle=q.color;ctx.fillRect(q.x-cam,q.y,3,3);}ctx.globalAlpha=1;
 }
 
+function renderSky(){
+ const s=world,cam=s.camera;window.RustedSkyFX.environment(ctx,s,images,W,prefs.reduced);
+ for(const e of s.plan.entities){if(e.x<cam-200||e.x>cam+W+200)continue;
+  if(e.type==='seed'&&!s.seeds.has(e.label))prop('power_seed',e.x-cam,e.y-10+Math.sin(s.time*2)*2,28);
+  else if(e.type==='checkpoint')checkpointArt(e.x-cam,e.y,s.checkpoint>=+e.label.slice(2));
+  else if(e.type==='cache'&&!s.caches.has(e.label))memoryArt(e.x-cam,e.y);
+  else if(e.type==='bloom'){
+   const ready=!(s.bloomCooldown[e.label]>0);ctx.save();if(!ready)ctx.filter='saturate(.25) brightness(.7)';prop('sky_bloom',e.x-cam,e.y,53,ready?1:.65);ctx.restore();
+   if(ready)rootLamp(e.x-cam,e.y-32,'#b9fff0',2+Math.sin(s.time*2)*.3);
+  }else if(e.type==='canopyControl'){prop('power_socket',e.x-cam,e.y,70);if(s.canopyOn)rootLamp(e.x-cam,e.y-45,'#a0f4cd',4);}
+  else if(e.type==='exit')prop('sky_exit',e.x-cam,e.y,185,s.canopyOn?1:.8);
+ }
+ drawLivingActors(s,cam);
+ const p=s.player;
+ if(s.shieldTime>0&&!p.dead){
+  const fade=s.shieldTime<1.5?.5+.22*Math.sin(s.time*14):.7;
+  ctx.save();ctx.globalAlpha=fade;const g=ctx.createRadialGradient(p.x-cam-10,p.y-45,3,p.x-cam,p.y-33,46);g.addColorStop(0,'#eafff02a');g.addColorStop(.8,'#8eeed91a');g.addColorStop(1,'#c7fff299');ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(p.x-cam,p.y-33,35,44,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#c7fff2';ctx.lineWidth=1.4;ctx.stroke();ctx.restore();
+  ctx.fillStyle='#173f3dc9';ctx.fillRect(p.x-cam-23,p.y-88,46,4);ctx.fillStyle='#9ff3e1';ctx.fillRect(p.x-cam-23,p.y-88,46*s.shieldTime/6,4);
+ }
+ ctx.save();ctx.font='15px YardCondensed,sans-serif';ctx.textAlign='left';ctx.fillStyle='#163f39cc';ctx.fillRect(20,132,230,27);ctx.fillStyle='#e5fff1';ctx.fillText(s.shieldTime>0?`SHIELD · ${s.shieldTime.toFixed(1)}s · ONE HIT`:'CYAN BLOOMS · TEMPORARY SHIELD',30,151);ctx.restore();
+ for(const q of particles){ctx.globalAlpha=Math.max(0,q.life);ctx.fillStyle=q.color;ctx.fillRect(q.x-cam,q.y,3,3);}ctx.globalAlpha=1;
+}
+
 function render(){
  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#234b40';ctx.fillRect(0,0,W,H);
  if(!images.far_background)return;
+ if(world?.plan.chapter===4&&!['menu','loading'].includes(screen)){renderSky();return;}
  if(world?.plan.chapter===3&&!['menu','loading'].includes(screen)){renderFlooded();return;}
  if(world?.plan.chapter===2&&!['menu','loading'].includes(screen)){renderRootworks();return;}
  const isMenu=screen==='menu'||screen==='loading';const cam=isMenu?(prefs.reduced?0:80+Math.sin(now*.07)*45):(world?.camera||0);
@@ -410,7 +439,7 @@ function updateHUD(){
  if(!world)return;const p=world.player,cache=p.hp+'|'+world.seeds.size;
  if(cache!==hudCache){$('energy').innerHTML=Array.from({length:3},(_,i)=>`<span class="energy-cell ${i>=p.hp?'empty':''}"></span>`).join('');$('energy').setAttribute('aria-label',`${p.hp} of 3 energy`);$('seedCount').innerHTML=world.seeds.size+' <small>/ 3</small>';hudCache=cache;}
  $('routeProgress').style.width=clamp(p.x/world.plan.world.width*100,0,100)+'%';
- const objective=world.plan.chapter===3?(world.sluiceOn?'Reach the canopy passage':world.seeds.size===3?'Restore the exchange sluice':p.x<1800?'Cross the broken transit platforms':p.x<2820?(world.raised[0]?'Ride the float to the upper platform':'Fill the first basin · raise its float'):p.x>4380&&p.x<5420?(world.raised[1]?'Ride the second float · reach the far bank':'Fill the second basin · raise its float'):`Recover power seeds · ${world.seeds.size}/3`):world.plan.chapter===2?(world.pumpOn?'Reach the exchange passage':world.seeds.size===3?'Restore the root pump':world.bridgeMotion&&p.x<2300?(world.routing==='bridge'?'Lowering the root bridge…':'Raising the root bridge…'):p.x<1920?(world.routing==='lift'?'Find the switch · lower the root bridge':'Cross the lowered root bridge'):p.x<2300?'Route power to the freight lift':p.x<3200?'Power the lift · ride to the upper landing':`Restore the pump · ${world.seeds.size}/3 power seeds`):world.powered?'Reach the old exit hatch':world.seeds.size===3?'Find the socket · restore the crossing':`Find the power seeds · ${world.seeds.size}/3`;
+ const objective=world.plan.chapter===4?(world.canopyOn?'Reach the greenhouse gate':world.seeds.size===3?'Restore the garden irrigation':`Explore Sky Gardens · ${world.seeds.size}/3 power seeds`):world.plan.chapter===3?(world.sluiceOn?'Reach the canopy passage':world.seeds.size===3?'Restore the exchange sluice':p.x<1800?'Cross the broken transit platforms':p.x<2820?(world.raised[0]?'Ride the float to the upper platform':'Fill the first basin · raise its float'):p.x>4380&&p.x<5420?(world.raised[1]?'Ride the second float · reach the far bank':'Fill the second basin · raise its float'):`Recover power seeds · ${world.seeds.size}/3`):world.plan.chapter===2?(world.pumpOn?'Reach the exchange passage':world.seeds.size===3?'Restore the root pump':world.bridgeMotion&&p.x<2300?(world.routing==='bridge'?'Lowering the root bridge…':'Raising the root bridge…'):p.x<1920?(world.routing==='lift'?'Find the switch · lower the root bridge':'Cross the lowered root bridge'):p.x<2300?'Route power to the freight lift':p.x<3200?'Power the lift · ride to the upper landing':`Restore the pump · ${world.seeds.size}/3 power seeds`):world.powered?'Reach the old exit hatch':world.seeds.size===3?'Find the socket · restore the crossing':`Find the power seeds · ${world.seeds.size}/3`;
  if($('objectiveText').textContent!==objective)$('objectiveText').textContent=objective;
  const item=screen==='play'&&!p.dead?world.interaction():null;
  $('prompt').classList.toggle('hidden',!item);if(item)$('prompt').lastElementChild.textContent=item.label;
@@ -419,7 +448,7 @@ function updateHUD(){
 const menuWorld=new MossWorld(LEVEL);menuWorld.enemies=[];menuWorld.player.invuln=0;
 function loop(t){
  const elapsed=Math.max(0,(t-lastTime)/1000||0),dt=Math.min(elapsed,1/20);lastTime=t;now=t/1000;
- if(screen==='play'&&world?.plan.chapter===3)waterClock+=Math.min(elapsed,.2);
+ if(screen==='play'&&[3,4].includes(world?.plan.chapter))waterClock+=Math.min(elapsed,.2);
  if(screen==='play'&&world){accumulator+=dt;let loops=0;while(accumulator>=1/120&&loops++<8){world.step({...keys,jumpPressed:press.jump,interactPressed:press.interact},1/120);press.jump=false;press.interact=false;accumulator-=1/120;}processEvents();if(world.time-lastSaveTime>6){storeGame();lastSaveTime=world.time;}}
  else accumulator=0;
  if(now>toastTime)$('toast').classList.remove('visible');
@@ -428,7 +457,7 @@ function loop(t){
 }
 async function load(){
  let done=0;const entries=Object.entries(A.images);
- try{await Promise.all(entries.map(([name,path])=>new Promise((resolve,reject)=>{const image=new Image();image.onload=()=>{images[name]=image;done++;$('loadProgress').style.width=done/entries.length*100+'%';resolve();};image.onerror=()=>reject(new Error(path));image.src=path;})));$('seedIcon').src=A.images.power_seed;updateSound();showScreen('menu');const requestedChapter=Number(new URLSearchParams(location.search).get('chapter'));if(requestedChapter===2||requestedChapter===3)startGame(false,requestedChapter);requestAnimationFrame(loop);}
+ try{await Promise.all(entries.map(([name,path])=>new Promise((resolve,reject)=>{const image=new Image();image.onload=()=>{images[name]=image;done++;$('loadProgress').style.width=done/entries.length*100+'%';resolve();};image.onerror=()=>reject(new Error(path));image.src=path;})));$('seedIcon').src=A.images.power_seed;updateSound();showScreen('menu');const requestedChapter=Number(new URLSearchParams(location.search).get('chapter'));if([2,3,4].includes(requestedChapter))startGame(false,requestedChapter);requestAnimationFrame(loop);}
  catch(err){$('loadStatus').textContent='Some artwork could not load. Keep the assets folder beside index.html, then reload.';const button=document.createElement('button');button.className='primary';button.textContent='Try again';button.onclick=()=>location.reload();$('loading').append(button);console.error('Artwork loading failed:',err);}
 }
 load();

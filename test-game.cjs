@@ -34,6 +34,6 @@ test('A complete controller-driven route reaches the exit without teleporting or
  }
  assert(w.completed);assert.equal(w.seeds.size,3);assert.equal(w.checkpoint,3);assert(w.powered);assert.equal(w.deaths,0);
 });
-test('All art manifest references resolve to included files',()=>{const box={window:{}};vm.runInNewContext(fs.readFileSync('./dist/assets/manifest.js','utf8'),box);for(const name of Object.values(box.window.MOSS_ASSETS.images))assert(fs.existsSync(path.join('dist',name)),name);assert.equal(Object.keys(box.window.MOSS_ASSETS.sprites).length,24);});
+test('All art manifest references resolve to included files',()=>{const box={window:{}};vm.runInNewContext(fs.readFileSync('./dist/assets/manifest.js','utf8'),box);for(const name of Object.values(box.window.MOSS_ASSETS.images))assert(fs.existsSync(path.join('dist',name)),name);for(const sprite of Object.values(box.window.MOSS_ASSETS.sprites)){assert(box.window.MOSS_ASSETS.images[sprite.image]);assert(sprite.count>0&&sprite.cols>0);}});
 fs.writeFileSync('verification.json',JSON.stringify({checks_passed:results,scope:'Deterministic controller and asset checks; browser visuals and menus checked separately.'},null,2));
 console.log(`${results.length} checks passed.`);

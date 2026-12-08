@@ -2,7 +2,7 @@
 
 An illustrated 2D platformer about a small maintenance robot restoring an abandoned city reclaimed by nature.
 
-Three playable regions are included: **The Waking Yard**, **Rootworks**, and **The Flooded Exchange**. The Glass Canopy and The Heart Engine are planned future regions.
+Four playable regions are included: **The Waking Yard**, **Rootworks**, **The Flooded Exchange**, and **Sky Gardens**. The Heart Engine is planned for the final region.
 
 ## Play locally
 
@@ -31,9 +31,10 @@ node test-rootworks.cjs
 node test-flooded.cjs
 node test-water-fx.cjs
 node test-enemy-render.cjs
+node test-sky.cjs
 ```
 
-These 34 checks cover movement, collisions, level traversal, bridge rotation, checkpoints, pumps, enemies, asset references and changing water animation frames.
+These 42 checks cover movement, collisions, level traversal, bridge rotation, checkpoints, pumps, enemies, asset references and changing water animation frames.
 
 ## Project layout
 
@@ -48,3 +49,5 @@ These 34 checks cover movement, collisions, level traversal, bridge rotation, ch
 The `gh-pages` branch contains the contents of `dist/` at its root. In repository Settings → Pages, choose **Deploy from a branch**, **gh-pages**, **/(root)**. Subsequent releases should publish the updated contents of `dist/` to that branch.
 
 The artwork and game source are included for this project. The bundled font's license is included alongside its asset.
+
+Sky Gardens adds ten enemies, animated waterfalls and a drifting Garden Keeper airship. Cyan shield blooms protect for six seconds or one hit and regrow after fourteen seconds. See `SKY_GARDENS.md`.

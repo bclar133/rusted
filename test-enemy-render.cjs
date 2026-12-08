@@ -4,7 +4,7 @@ const {FloodWorld}=require('./dist/flooded.js');
 const source=fs.readFileSync('dist/game.js','utf8');
 const actorRenderer=source.slice(source.indexOf('function drawLivingActors('),source.indexOf('function rootLamp('));
 const calls=[];const ctx=new Proxy({},{get:()=>()=>{}});
-const scope={ctx,W:1280,now:0,drawSprite:(...args)=>calls.push(args),rootLamp(){}};
+const scope={A:{sprites:{}},ctx,W:1280,now:0,drawSprite:(...args)=>calls.push(args),rootLamp(){}};
 vm.runInNewContext(actorRenderer,scope);
 for(const World of [RootWorld,FloodWorld]){
  const w=new World(),e=w.enemies.find(e=>e.kind==='moth');
