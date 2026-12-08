@@ -1,0 +1,49 @@
+# Rusted
+
+An illustrated 2D platformer about a small maintenance robot restoring an abandoned city reclaimed by nature.
+
+Three playable regions are included: **The Waking Yard**, **Rootworks**, and **The Flooded Exchange**. The Glass Canopy and The Heart Engine are planned future regions.
+
+## Play locally
+
+No build step or package installation is required. Serve the game folder:
+
+```sh
+python3 -m http.server 8080 --directory dist
+```
+
+Open http://localhost:8080. All artwork, animations and fonts are included locally; the game needs no API keys or backend.
+
+- A / D or arrow keys: move.
+- Space / W / Up: jump; hold for extra height.
+- E / Enter: interact.
+- Escape / P: pause.
+- R: return to the checkpoint.
+- Touch controls appear on touch devices.
+
+Collect power seeds, restore machinery and reach each region's exit. Optional memories reward exploration. Continue resumes your saved checkpoint; selecting a level starts it from the beginning. Progress is saved in this browser on the current website, so saves from another host do not transfer automatically. Music and effects start muted, with separate controls.
+
+## Checks
+
+```sh
+node test-game.cjs
+node test-rootworks.cjs
+node test-flooded.cjs
+node test-water-fx.cjs
+```
+
+These 32 checks cover movement, collisions, level traversal, bridge rotation, checkpoints, pumps, enemies, asset references and changing water animation frames.
+
+## Project layout
+
+- `dist/`: the complete static game, ready to host.
+- `art_source/`: included source artwork used for recent asset refinements.
+- `art_review/`: animation inspection previews.
+- `ROOTWORKS.md`, `FLOODED_EXCHANGE.md`, `ITEM_ART.md`: implementation and art notes.
+- Python preparation scripts record the original asset workflow. Some reference the original art workspace; they are not required to play or publish the included game.
+
+## GitHub Pages
+
+The `gh-pages` branch contains the contents of `dist/` at its root. In repository Settings → Pages, choose **Deploy from a branch**, **gh-pages**, **/(root)**. Subsequent releases should publish the updated contents of `dist/` to that branch.
+
+The artwork and game source are included for this project. The bundled font's license is included alongside its asset.
