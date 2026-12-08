@@ -27,6 +27,7 @@ function environment(ctx,s,images,W,reduced){
   if(bg)ctx.drawImage(bg,base,0,tile,720);
   for(const [px,py,ww,hh] of [[.192,.475,12,220],[.553,.435,19,275],[.818,.545,14,195],[.366,.625,7,155],[.671,.827,5,105]])waterfall(ctx,base+tile*px,720*py,ww,hh,time+px*3,reduced);
  }
+ ctx.save();ctx.globalAlpha=.12;for(let i=0;i<4;i++){const x=fract(i*.31+time*.003-cam*.00003)*(W+500)-250;ctx.drawImage(mistSprite(),x,585+i%2*55,430,160);}ctx.restore();
  const ship=images.sky_airship;
  if(ship){const width=590,height=ship.height/ship.width*width,cycle=W+width+180,x=fract((time*5-cam*.07+W*.62)/cycle)*cycle-width*.3,y=30+Math.sin(time*.19)*5;
   ctx.save();ctx.translate(x+width/2,y+height/2);ctx.rotate(Math.sin(time*.13)*(reduced?.002:.008));ctx.globalAlpha=.88;ctx.drawImage(ship,-width/2,-height/2,width,height);
