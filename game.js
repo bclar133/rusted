@@ -206,10 +206,10 @@ function renderRootworks(){
  for(const q of particles){ctx.globalAlpha=Math.max(0,q.life);ctx.fillStyle=q.color;ctx.fillRect(q.x-cam,q.y,3,3);}ctx.globalAlpha=1;
 }
 function drawLivingActors(s,cam){const p=s.player;
- for(const e of s.enemies){if(e.x<cam-180||e.x>cam+W+180)continue;let action='walk',frame=Math.floor(e.animTime*(e.kind==='hauler'?6:12))%8,alpha=1,foot=e.y;
+ for(const e of s.enemies){if(e.x<cam-180||e.x>cam+W+180||(e.dead&&e.defeatTime>=1.2))continue;let action='walk',frame=Math.floor(e.animTime*(e.kind==='hauler'?6:12))%8,alpha=1,foot=e.y;
  if(['windup','strike','recover'].includes(e.state)){action='attack';frame=e.state==='windup'?Math.min(2,Math.floor(e.timer*3)):e.state==='strike'?4:Math.min(7,5+Math.floor(e.timer*2));}
  if(e.dead){action='attack';frame=Math.min(7,Math.floor(e.defeatTime*8));alpha=Math.max(0,1-e.defeatTime/1.2);}
- if(e.state==='hurt')alpha=Math.floor(now*20)%2?.45:1;
+ if(!e.dead&&e.state==='hurt')alpha=Math.floor(now*20)%2?.45:1;
  if(e.dead){const t=Math.min(1,e.defeatTime);ctx.save();ctx.translate(e.x-cam,foot);ctx.rotate(e.facing*t*.32);ctx.scale(1,1-t*.65);drawSprite(e.kind,action,frame,0,0,e.h,e.facing,alpha);ctx.restore();}else drawSprite(e.kind,action,frame,e.x-cam,foot,e.h,e.facing,alpha);
  if(!e.dead&&e.state==='windup'){rootLamp(e.x-cam,e.y-e.h-10,e.kind==='moth'?'#d8f58d':'#ffd289',4);ctx.fillStyle='#ffdf9c';ctx.textAlign='center';ctx.font='bold 22px sans-serif';ctx.fillText('!',e.x-cam,e.y-e.h-22);
  if(e.kind==='hauler'){ctx.fillStyle='#f7b65d55';ctx.fillRect(e.x+e.facing*65-75-cam,e.y-5,150,5);}}
@@ -240,12 +240,51 @@ function rootTerrain(t,cam){const x=t.x-cam;if(x>W+100||x+t.width<-100)return;co
  ctx.restore();
 }
 
+// Cached, deterministic stonework: texture never swims with the camera or animation clock.
+let floodSupportTexture=null;
+function floodSupportArt(x,top,width){
+ if(!floodSupportTexture){
+  const tile=document.createElement('canvas');tile.width=320;tile.height=256;
+  const g=tile.getContext('2d');let seed=9271;
+  const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+  g.fillStyle='#24484a';g.fillRect(0,0,320,256);
+  for(let row=0;row<8;row++)for(let col=-1;col<5;col++){
+   const bx=col*80+(row%2)*40,by=row*32,tone=Math.floor(rand()*13);
+   g.fillStyle=`rgb(${40+tone},${69+tone},${67+tone})`;g.fillRect(bx+1,by+1,78,30);
+   g.fillStyle='#90a28b38';g.fillRect(bx+2,by+1,76,1);
+   g.fillStyle='#102f345c';g.fillRect(bx,by+30,80,2);g.fillRect(bx,by,2,32);
+   if(rand()>.55){g.strokeStyle='#162f3560';g.lineWidth=.8;g.beginPath();g.moveTo(bx+26,by+2);g.lineTo(bx+23,by+11);g.lineTo(bx+31,by+18);g.stroke();}
+  }
+  // Fine aggregate, worn mineral flecks and warm iron deposits in the joints.
+  for(let i=0;i<11000;i++){
+   const px=rand()*320,py=rand()*256;
+   g.fillStyle=i%3===0?'#b8b29216':'#0b303125';g.fillRect(px,py,rand()*2+.3,.7+rand());
+  }
+  for(let i=0;i<55;i++){
+   const px=rand()*320,py=rand()*256;
+   g.fillStyle=i%2?'#a4774238':'#6c824337';
+   g.fillRect(px,py,1+rand()*4,3+rand()*19);
+  }
+  floodSupportTexture=tile;
+ }
+ ctx.save();ctx.translate(x,top);
+ ctx.fillStyle=ctx.createPattern(floodSupportTexture,'repeat');ctx.fillRect(0,0,width,720-top);
+ const shade=ctx.createLinearGradient(0,0,0,720-top);
+ shade.addColorStop(0,'#112e3440');shade.addColorStop(.3,'#17373b10');shade.addColorStop(1,'#092e4260');
+ ctx.fillStyle=shade;ctx.fillRect(0,0,width,720-top);
+ // Damp growth gathers where the illustrated arch meets the supporting masonry.
+ for(let i=0;i<width;i+=11){const len=4+((i*17+Math.floor(top))%23);
+  ctx.fillStyle=i%3?'#526d474d':'#75804a4d';ctx.fillRect(i,0,1+(i%3),len);
+ }
+ ctx.restore();
+}
+
 function floodTerrain(t,cam){
  const x=t.x-cam;if(x>W+40||x+t.width<-40)return;const im=images.fx_terrain;if(!im)return;
  const tile=500,h=im.height/im.width*tile;
  ctx.save();ctx.beginPath();ctx.rect(x,t.top_y-2,t.width,720-t.top_y+2);ctx.clip();
  for(let xx=x;xx<x+t.width;xx+=tile)ctx.drawImage(im,xx,t.top_y-2,tile,h);
- if(t.collision==='solid'&&t.top_y+h<720){ctx.fillStyle='#173a38a0';ctx.fillRect(x,t.top_y+h-3,t.width,720-t.top_y-h+3);}ctx.restore();
+ if(t.collision==='solid'&&t.top_y+h<720)floodSupportArt(x,t.top_y+h-3,t.width);ctx.restore();
 }
 function drawFloodWater(left,width,y,cam,front=false){
  const x=left-cam;if(x>W||x+width<0)return;const end=Math.min(W,x+width),start=Math.max(0,x);
@@ -343,9 +382,9 @@ function render(){
  }
  const fault=images.electrical_fault;if(fault){const width=145,hh=fault.height/fault.width*width;ctx.drawImage(fault,3780-.64*width-cam,560-hh,width,hh);if(!prefs.reduced){ctx.strokeStyle='#f5d995';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(3780-cam,537);ctx.lineTo(3792-cam,530+Math.sin(now*23)*5);ctx.lineTo(3800-cam,542);ctx.lineTo(3814-cam,532);ctx.stroke();}}
  for(const e of state.enemies){
-  if(e.x<cam-150||e.x>cam+W+150)continue;
+  if(e.x<cam-150||e.x>cam+W+150||(e.dead&&e.defeatTime>=1.2))continue;
   let action='walk',index=Math.floor(e.animTime*9)%8,alpha=1,foot=e.y;
-  if(e.dead){action='defeat';index=Math.min(3,Math.floor(e.defeatTime*4.5));if(e.kind==='drone')foot=e.homeY+(560-e.homeY)*Math.min(1,e.defeatTime/.8);if(e.defeatTime>3)alpha=Math.max(.25,1-(e.defeatTime-3)*.25);}
+  if(e.dead){action='defeat';index=Math.min(3,Math.floor(e.defeatTime*4.5));if(e.kind==='drone')foot=e.homeY+(560-e.homeY)*Math.min(1,e.defeatTime/.8);alpha=Math.max(0,1-e.defeatTime/1.2);}
   else if(e.state==='hurt'){action='damage';index=Math.min(3,Math.floor(e.timer*11));}
   else if(['windup','strike','recover'].includes(e.state)){action='attack';index=e.state==='windup'?(e.timer<.22?1:2):e.state==='strike'?(e.timer<.13?3:4):e.timer<.27?5:e.timer<.6?6:7;}
   drawSprite(e.kind,action,index,e.x-cam,foot,e.h,e.facing,alpha);
