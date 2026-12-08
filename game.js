@@ -91,7 +91,7 @@ function startGame(resume=false,chapter=null){
  world=ch===4?new SkyWorld(resume?skySaved:null):ch===3?new FloodWorld(resume?floodSaved:null):ch===2?new RootWorld(resume?rootSaved:null):new MossWorld(LEVEL,resume?saved:null);
  world.viewportWidth=W;world.camera=clamp(world.player.x-W*.4,0,world.plan.world.width-W);hudCache='';particles=[];lastSaveTime=world.time;helpUntil=now+14;audio.unlock();
  document.querySelector('.hud-title span').textContent=['CHAPTER ONE','CHAPTER TWO','CHAPTER THREE','CHAPTER FOUR'][ch-1];document.querySelector('.hud-title strong').textContent=['The Waking Yard','Rootworks','The Flooded Exchange','Sky Gardens'][ch-1];showScreen('play');storeGame();
- toast(resume?'Welcome back, little machine.':ch===4?'Touch a cyan shield bloom: six seconds of protection, or one hit. Amber seeds power the gardens.':ch===3?'Mind the wider gaps. Pump water to raise the guided floats.':ch===2?'The bridge is raised. Find its switch and lower it to cross.':'Find three power seeds. Bring the old crossing back to life.',6);
+ toast(resume?'Welcome back, little machine.':ch===4?'Look up for rare shield blooms before the toughest enemies. Amber seeds power the gardens.':ch===3?'Mind the wider gaps. Pump water to raise the guided floats.':ch===2?'The bridge is raised. Find its switch and lower it to cross.':'Find three power seeds. Bring the old crossing back to life.',6);
 }
 
 function pause(){if(screen!=='play')return;storeGame();$('pauseStats').textContent=`${world.seeds.size}/3 seeds · ${world.caches.size}/2 memories · checkpoint ${world.checkpoint}/3 · ${formatTime(world.time)}`;showScreen('pause');$('resume').focus();}
@@ -380,7 +380,7 @@ function renderSky(){
   ctx.save();ctx.globalAlpha=fade;const g=ctx.createRadialGradient(p.x-cam-10,p.y-45,3,p.x-cam,p.y-33,46);g.addColorStop(0,'#eafff02a');g.addColorStop(.8,'#8eeed91a');g.addColorStop(1,'#c7fff299');ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(p.x-cam,p.y-33,35,44,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#c7fff2';ctx.lineWidth=1.4;ctx.stroke();ctx.restore();
   ctx.fillStyle='#173f3dc9';ctx.fillRect(p.x-cam-23,p.y-88,46,4);ctx.fillStyle='#9ff3e1';ctx.fillRect(p.x-cam-23,p.y-88,46*s.shieldTime/6,4);
  }
- ctx.save();ctx.font='15px YardCondensed,sans-serif';ctx.textAlign='left';ctx.fillStyle='#163f39cc';ctx.fillRect(20,132,230,27);ctx.fillStyle='#e5fff1';ctx.fillText(s.shieldTime>0?`SHIELD · ${s.shieldTime.toFixed(1)}s · ONE HIT`:'CYAN BLOOMS · TEMPORARY SHIELD',30,151);ctx.restore();
+ ctx.save();ctx.font='15px YardCondensed,sans-serif';ctx.textAlign='left';ctx.fillStyle='#163f39cc';ctx.fillRect(20,132,230,27);ctx.fillStyle='#e5fff1';ctx.fillText(s.shieldTime>0?`SHIELD · ${s.shieldTime.toFixed(1)}s · ONE HIT`:'HIGH GARDENS · OPTIONAL SHIELDS',30,151);ctx.restore();
  for(const q of particles){ctx.globalAlpha=Math.max(0,q.life);ctx.fillStyle=q.color;ctx.fillRect(q.x-cam,q.y,3,3);}ctx.globalAlpha=1;
 }
 

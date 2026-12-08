@@ -2,12 +2,15 @@
 (function(root){
 'use strict';
 const terrain=[['entry',0,680,560],['orchid',850,440,520],['waspWalk',1470,400,480],['fern',2050,400,430],['foxWalk',2620,460,480],['rest',3260,420,520],['glassWalk',3850,420,500],['sentinelWalk',4450,380,440],['windWalk',5000,440,500],['mothWalk',5620,500,470],['sunWalk',6300,440,420],['vineWalk',6920,400,470],['lastPatrol',7500,460,500],['exitBank',8130,870,480]].map(([id,x,width,top_y])=>({id,x,width,top_y,collision:'solid'}));
-terrain.push({id:'memoryA',x:2220,width:160,top_y:280,collision:'optional_one_way'},{id:'memoryB',x:6490,width:170,top_y:270,collision:'optional_one_way'});
+terrain.push({id:'memoryA',x:2100,width:130,top_y:280,collision:'optional_one_way'},{id:'memoryB',x:6490,width:170,top_y:270,collision:'optional_one_way'},
+ {id:'shieldFox',x:2240,width:140,top_y:260,collision:'optional_one_way'},
+ {id:'shieldSentinel',x:4040,width:140,top_y:330,collision:'optional_one_way'},
+ {id:'shieldGroup',x:7040,width:140,top_y:300,collision:'optional_one_way'});
 const entities=[
  {type:'seed',x:1130,y:520,label:'1'},{type:'seed',x:3580,y:520,label:'2'},{type:'seed',x:7790,y:500,label:'3'},
  {type:'checkpoint',x:2170,y:430,label:'CP1'},{type:'checkpoint',x:3370,y:520,label:'CP2'},{type:'checkpoint',x:6380,y:420,label:'CP3'},
- {type:'cache',x:2300,y:280,label:'CACHE A'},{type:'cache',x:6570,y:270,label:'CACHE B'},
- ...[[330,560],[1570,480],[2720,480],[3430,520],[4510,440],[5100,500],[5700,470],[7000,470],[8240,480]].map(([x,y],i)=>({type:'bloom',x,y,label:'BLOOM'+i})),
+ {type:'cache',x:2165,y:280,label:'CACHE A'},{type:'cache',x:6570,y:270,label:'CACHE B'},
+ ...[[2310,260],[4110,330],[7110,300]].map(([x,y],i)=>({type:'bloom',x,y,label:'BLOOM'+i})),
  {type:'canopyControl',x:8630,y:480,label:'CANOPY'},{type:'exit',x:8830,y:480,label:'EXIT'}];
 function enemy(id,kind,x,y,min,max,hp=1){const body={wasp:[62,60,43],fox:[88,49,66],sentinel:[58,104,28],crawler:[55,42,50],moth:[80,70,40]}[kind];return {id,kind,x,y,homeY:y,min,max,w:body[0],h:body[1],speed:body[2],hp};}
 const plan={title:'Rusted — Sky Gardens',chapter:4,world:{width:9000,height:720},terrain,entities,
@@ -67,7 +70,7 @@ class SkyWorld extends root.MossWorld{
  for(const id in this.bloomCooldown)this.bloomCooldown[id]=Math.max(0,this.bloomCooldown[id]-dt);
  // Pick up before enemy contact so touching a ready bloom protects immediately.
  const p=this.player;
- if(!p.dead)for(const b of entities.filter(e=>e.type==='bloom'))if(!(this.bloomCooldown[b.label]>0)&&Math.abs(p.x-b.x)<38&&Math.abs(p.y-b.y)<65){this.shieldTime=6;this.bloomCooldown[b.label]=14;this.emit('shieldBloom');this.emit('save');}
+ if(!p.dead)for(const b of entities.filter(e=>e.type==='bloom'))if(!(this.bloomCooldown[b.label]>0)&&p.grounded&&Math.abs(p.x-b.x)<42&&Math.abs(p.y-b.y)<18){this.shieldTime=6;this.bloomCooldown[b.label]=14;this.emit('shieldBloom');this.emit('save');}
  super.step(input,dt);if(p.dead||this.completed)return;
  for(const q of this.projectiles){q.x+=q.vx*dt;q.y+=q.vy*dt;q.life-=dt;if(Math.abs(q.x-p.x)<p.w/2+7&&q.y>p.y-p.h&&q.y<p.y){this.hurt(q.x);q.life=0;}}
  this.projectiles=this.projectiles.filter(q=>q.life>0);
