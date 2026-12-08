@@ -34,7 +34,7 @@ node test-enemy-render.cjs
 node test-sky.cjs
 ```
 
-These 43 checks cover movement, collisions, level traversal, bridge rotation, checkpoints, pumps, enemies, asset references and changing water animation frames.
+These 45 checks cover movement, collisions, level traversal, bridge rotation, checkpoints, pumps, enemies, asset references and changing water animation frames.
 
 ## Project layout
 
@@ -50,4 +50,4 @@ The `gh-pages` branch contains the contents of `dist/` at its root. In repositor
 
 The artwork and game source are included for this project. The bundled font's license is included alongside its asset.
 
-Sky Gardens adds ten enemies, animated waterfalls and a drifting Garden Keeper airship. Cyan shield blooms protect for six seconds or one hit and regrow after fourteen seconds. See `SKY_GARDENS.md`.
+Sky Gardens adds ten enemies, animated waterfalls and a drifting Garden Keeper airship. Three rare cyan shield blooms on optional high platforms protect for six seconds or one hit and regrow after fourteen seconds. See `SKY_GARDENS.md`.
