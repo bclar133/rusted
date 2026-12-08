@@ -34,6 +34,6 @@ p=Path('dist/assets/manifest.js');s=p.read_text();a=s.index('=')+1;b=s.index(';\
 data=json.loads(s[a:b]);
 for name in ['background','airship','terrain','bloom','exit','wasp_walk','fox_walk','sentinel_walk']:data['images']['sky_'+name]='assets/sky_'+name+'.webp'
 for name in ['wasp','fox','sentinel']:
- for action in ['walk','attack','damage','defeat']:data['sprites'][name+'_'+action]={'image':'sky_'+name+'_walk','count':4,'cols':4,'width':256,'height':320,'pivot':[128,300],'referenceHeight':268}
+ for action in ['walk','attack','damage','defeat']:data['sprites'][name+'_'+action]={'image':'sky_'+name+'_walk','count':4,'cols':4,'width':256,'height':320,'pivot':[128,300],'referenceHeight':{'wasp':211,'fox':99,'sentinel':268}[name]}
 p.write_text(s[:a]+json.dumps(data,separators=(',',':'))+s[b:])
 print('Sky assets prepared')
