@@ -1,0 +1,12 @@
+{
+  "checks_passed": [
+    "Chapter 3 has six enemies and larger main-route jumps",
+    "Pump raises water gradually and carries a player on its float without sliding",
+    "Second float has its own circuit and carries the player down as well as up",
+    "Pump saves and reboots retain both circuits, float height, seeds and memories",
+    "Flooding hides the lower memory and draining reveals it",
+    "Deep water reboots quickly; the opening background gush adds no damage volume",
+    "Sluice requires three seeds and explicit exit interaction",
+    "Complete controller traversal clears both basins, all checkpoints and six-enemy route"
+  ]
+}

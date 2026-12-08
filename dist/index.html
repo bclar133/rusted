@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#183b34"><meta name="description" content="Rusted — explore The Waking Yard, a painterly platform adventure through a world reclaimed by nature.">
+<title>Rusted — A Botanical Adventure</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="menu-rusted.css">
+</head>
+<body>
+<main id="game" aria-label="Rusted game">
+ <canvas id="canvas" width="1280" height="720" tabindex="0" aria-label="Rusted platform game, chapters The Waking Yard, Rootworks and The Flooded Exchange. Move with A and D or the arrow keys; jump with Space; interact with E. Escape pauses."></canvas>
+ <div id="loading" class="screen"><h1 class="loading-title">RUSTED</h1><p id="loadStatus">Waking the yard…</p><div class="load-track"><span id="loadProgress"></span></div></div>
+ <section id="menu" class="screen hidden" aria-label="Main menu">
+  <div class="menu-shade"></div>
+  <div class="menu-wordmark"><h1 class="sr-only">Rusted</h1><img class="rusted-wordmark" src="assets/rusted-wordmark.svg" alt="" aria-hidden="true"></div>
+  <nav class="menu-actions" aria-label="Game menu"><button id="continue" class="primary hidden">Continue</button><button id="newGame" class="primary">Start game</button><button id="rootworks" class="quiet hidden">Chapter 2 · Rootworks</button><button id="flooded" class="quiet hidden">Chapter 3 · The Flooded Exchange</button><button id="menuSettings" class="quiet">Options</button></nav>
+  <div class="chapter-label"><span>CHAPTER ONE</span><strong>The Waking Yard</strong></div>
+ </section>
+ <div id="hud" class="hidden"><div class="hud-left"><div id="energy" aria-label="Energy"></div><span class="hud-divider"></span><img src="" id="seedIcon" alt="Power seeds"><span id="seedCount">0 <small>/ 3</small></span></div><div class="hud-title"><span>CHAPTER ONE</span><strong>The Waking Yard</strong></div><div class="hud-right"><button id="sound" aria-label="Turn sound on" title="Sound">♪<span id="soundSlash">╱</span></button><button id="fullscreen" aria-label="Toggle fullscreen" title="Fullscreen">⛶</button><button id="pause" aria-label="Pause game" title="Pause">Ⅱ</button></div></div>
+ <div id="objective" class="hidden"><span id="objectiveText">Find the three power seeds</span><div class="progress-track"><span id="routeProgress"></span></div></div>
+ <div id="toast" role="status" aria-live="polite"></div><div id="prompt" class="hidden"><kbd>E</kbd><span></span></div>
+ <div id="help" class="hidden"><span><kbd>A</kbd><kbd>D</kbd> Move</span><span><kbd>SPACE</kbd> Jump · hold for height</span><span><kbd>E</kbd> Interact</span><span><kbd>ESC</kbd> Pause</span><span>Land on a machine to disable it</span></div>
+ <div id="touch" class="hidden" aria-label="Touch controls"><div><button data-key="left" aria-label="Move left">◀</button><button data-key="right" aria-label="Move right">▶</button></div><div><button data-key="interact" aria-label="Interact">E</button><button data-key="jump" class="jump-button" aria-label="Jump">JUMP</button></div></div>
+ <section id="pauseMenu" class="screen hidden" aria-label="Pause menu"><div class="veil"></div><div class="panel"><div class="eyebrow">TAKE A BREATH</div><h2>The yard can wait.</h2><p id="pauseStats"></p><button id="resume" class="primary">Keep exploring</button><button id="restartCheckpoint" class="quiet">Return to checkpoint</button><button id="pauseSettings" class="quiet">Settings &amp; controls</button><button id="backMenu" class="quiet">Main menu</button></div></section>
+ <section id="settings" class="screen hidden" aria-label="Settings" role="dialog" aria-modal="true" aria-labelledby="settingsTitle"><div class="veil"></div><div class="panel settings-panel"><div class="eyebrow">MAKE YOURSELF AT HOME</div><h2 id="settingsTitle">Settings &amp; controls</h2><label class="toggle-row">Sound enabled<input id="audioEnabled" type="checkbox"></label><label class="slider-row">Music<input id="musicVolume" type="range" min="0" max="100" value="30"></label><label class="slider-row">Sound effects<input id="effectsVolume" type="range" min="0" max="100" value="45"></label><label class="toggle-row">Reduced motion<input id="reducedMotion" type="checkbox"></label><div class="control-grid"><span>Move</span><strong>A / D or ← / →</strong><span>Jump</span><strong>Space / W / ↑</strong><span>Interact</span><strong>E / Enter</strong><span>Pause</span><strong>Escape / P</strong><span>Return to checkpoint</span><strong>R</strong></div><p class="settings-note">Hold jump for a higher leap. Progress is saved on this browser. Sound starts off.</p><div class="item-guide"><span><img src="assets/power_seed_v3.webp" alt="">Amber orb · power seed</span><span><img src="assets/checkpoint_beacon_v3.webp" alt="">Teal beacon · checkpoint</span><span><img src="assets/memory_capsule_v3.webp" alt="">Violet diamond · memory</span></div><p class="settings-note">Checkpoints save automatically when you reach them. Press E beside a memory to recover it.</p><button id="closeSettings" class="primary">Done</button></div></section>
+ <section id="complete" class="screen hidden" aria-label="Level complete"><div class="veil"></div><div class="panel complete-panel"><div class="eyebrow">CHAPTER ONE RESTORED</div><div class="completion-sprout">❧</div><h2>The yard is awake.</h2><p>Light returns to the old machinery.<br>Somewhere below, the roots are listening.</p><div id="completionStats" class="completion-stats"></div><button id="nextLevel" class="primary">Enter Rootworks</button><button id="exploreAgain" class="primary">Explore the yard again</button><button id="completeMenu" class="quiet">Main menu</button><div class="next-chapter">NEXT CHAPTER <strong>Rootworks</strong><span>Ready to explore</span></div></div></section>
+ <div id="cornerLabel">RUSTED</div>
+</main>
+<script src="assets/manifest.js"></script><script src="core.js"></script><script src="rootworks.js"></script><script src="flooded.js"></script><script src="water-fx.js?v=2"></script><script src="game.js?v=basin-outlet-3"></script>
+</body></html>
