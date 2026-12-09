@@ -16,7 +16,7 @@ u=(dx*np.cos(angle)+dy*np.sin(angle))/224;v=(-dx*np.sin(angle)+dy*np.cos(angle))
 inside=u*u+v*v<1.018**2
 # Do not infer the frame from metal colours: that leaves opaque patches and dark seams.
 keep=np.ones(a.shape[:2],dtype=np.float32);keep[inside]=hub[inside]/255
-foliage=(a[:,:,1]>a[:,:,0]*1.03)&(a[:,:,1]>a[:,:,2]*1.12)&(a[:,:,1]>105)&(xx<470)&(yy>560)
+foliage=(a[:,:,1]>a[:,:,0]*1.03)&(a[:,:,1]>a[:,:,2]*1.6)&(a[:,:,0]>a[:,:,2]*1.35)&(a[:,:,1]>105)&(xx<470)&(yy>560)
 keep[foliage]=1
 a[:,:,3]=(a[:,:,3]*keep).astype('uint8');save(Image.fromarray(a),'frame_v2')
 rotor=Image.open(src/'rotor.png').convert('RGBA').crop((52,65,1192,1205));rotor.thumbnail((1024,1024),Image.Resampling.LANCZOS);save(rotor,'rotor')
