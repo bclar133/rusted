@@ -33,9 +33,10 @@ node test-water-fx.cjs
 node test-enemy-render.cjs
 node test-sky.cjs
 node test-arboretum.cjs
+node test-yard-fx.cjs
 ```
 
-These 57 checks cover movement, collisions, level traversal, bridge rotation, checkpoints, pumps, enemies, asset references and changing water animation frames.
+These 62 checks cover movement, collisions, level traversal, bridge rotation, checkpoints, pumps, enemies, asset references and changing water animation frames.
 
 ## Project layout
 
@@ -54,3 +55,5 @@ The artwork and game source are included for this project. The bundled font's li
 Sky Gardens adds ten enemies, animated waterfalls and a drifting Garden Keeper airship. Three rare cyan shield blooms on optional high platforms protect for six seconds or one hit and regrow after fourteen seconds. See `SKY_GARDENS.md`.
 
 Clockwork Arboretum adds animated botanical clock machinery, power-routed carriages and a lift, twelve enemies and two high shield detours. See `CLOCKWORK_ARBORETUM.md`.
+
+The Waking Yard turbine rotates inside a fixed housing, and hanging foliage bends with its airflow. See `WAKING_YARD_TURBINE.md`.
