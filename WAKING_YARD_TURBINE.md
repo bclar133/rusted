@@ -2,7 +2,7 @@
 
 The opening scenery and main-menu backdrop now use independently animated turbine and foliage layers.
 
-- A clean illustrated housing remains fixed. A circular blade rotor turns inside a fixed elliptical projection that matches the opening; the frame and foreground greenery occlude its edges.
+- The original oblique housing and right-projecting stepped bearing remain fixed. The blade plane rotates behind that bearing inside the matching elliptical projection. A fully opaque, textured teal interior and continuous backing fill prevent black or transparent wedges between blades; the foreground frame and bearing occlude the rotating layer.
 - Five separately rooted hanging clumps use a 14-band deformation, with sustained airflow and several gust/flutter frequencies. Displacement grows towards the tips and is stronger near the fan.
 - Menu animation follows presentation time. In-level animation follows simulation time, so pausing freezes the fan and vines. Reduced motion retains slower rotation and smaller foliage movement.
 - The new effect stays in the background layer. Level geometry, collision surfaces, player movement, enemies and saved progression are unchanged.
