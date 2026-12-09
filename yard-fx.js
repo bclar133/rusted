@@ -18,8 +18,9 @@ function hangingVine(ctx,img,anchorX,anchorY,height,time,phase,strength,reduced,
 }
 function draw(ctx,images,art,x,y,width,height,time,reduced=false,phase=0){
  const base=images.yard_housing,rotor=images.yard_rotor,frame=images.yard_frame;if(!base||!rotor||!frame)return;
- const geometry=art.yardTurbine||{center:[535,500],radii:[222,311],angle:-.04},motion=pose(time,reduced);
+ const geometry=art.yardTurbine||{center:[549,510],radii:[224,312],angle:-.04},motion=pose(time,reduced);
  ctx.save();ctx.translate(x,y);ctx.scale(width/base.width,height/base.height);
+ const recess=ctx.createRadialGradient(geometry.center[0]-30,geometry.center[1]-60,30,...geometry.center,350);recess.addColorStop(0,'#50665c');recess.addColorStop(.65,'#344d45');recess.addColorStop(1,'#213d37');ctx.fillStyle=recess;ctx.beginPath();ctx.ellipse(...geometry.center,...geometry.radii,geometry.angle,0,Math.PI*2);ctx.fill();
  ctx.drawImage(base,0,0);
  ctx.save();ctx.translate(...geometry.center);ctx.rotate(geometry.angle);ctx.scale(...geometry.radii);
  ctx.beginPath();ctx.arc(0,0,1.025,0,Math.PI*2);ctx.clip();
