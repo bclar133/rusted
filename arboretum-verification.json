@@ -1,0 +1,17 @@
+{
+  "checks_passed": [
+    "Region five has twelve enemies and only two high optional shields before hard encounters",
+    "Both shores and upper landing can switch power without switch spam or lost machinery state",
+    "Rail carriage carries a standing player through a full round trip without sliding",
+    "Lift carries a player vertically through every phase and endpoint without drift",
+    "Later timed shuttle is independent of the power switch and carries its rider",
+    "Save and checkpoint reboot preserve routing, machinery phases, seeds and clock restoration",
+    "Groundskeeper telegraphs shears, strikes briefly, recovers and disappears after two stomps",
+    "Shield detours require landing above the main route and are reachable by actual jumps",
+    "Clock rings, gears and petals change actual draw transforms, including reduced motion",
+    "Clock and onward passage require all three seeds and explicit interactions",
+    "Complete controller route boards both carriages, changes power, rides lift and reaches exit",
+    "Replay starts at entry while Continue restores the saved upper checkpoint"
+  ],
+  "scope": "Controller, machinery, shield, enemy and renderer checks; browser presentation verified separately."
+}

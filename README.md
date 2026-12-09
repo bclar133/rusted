@@ -2,7 +2,7 @@
 
 An illustrated 2D platformer about a small maintenance robot restoring an abandoned city reclaimed by nature.
 
-Four playable regions are included: **The Waking Yard**, **Rootworks**, **The Flooded Exchange**, and **Sky Gardens**. The Heart Engine is planned for the final region.
+Five playable regions are included: **The Waking Yard**, **Rootworks**, **The Flooded Exchange**, **Sky Gardens**, and **Clockwork Arboretum**. The campaign is planned for ten regions; regions 6–10 are not implemented yet.
 
 ## Play locally
 
@@ -32,9 +32,10 @@ node test-flooded.cjs
 node test-water-fx.cjs
 node test-enemy-render.cjs
 node test-sky.cjs
+node test-arboretum.cjs
 ```
 
-These 45 checks cover movement, collisions, level traversal, bridge rotation, checkpoints, pumps, enemies, asset references and changing water animation frames.
+These 57 checks cover movement, collisions, level traversal, bridge rotation, checkpoints, pumps, enemies, asset references and changing water animation frames.
 
 ## Project layout
 
@@ -51,3 +52,5 @@ The `gh-pages` branch contains the contents of `dist/` at its root. In repositor
 The artwork and game source are included for this project. The bundled font's license is included alongside its asset.
 
 Sky Gardens adds ten enemies, animated waterfalls and a drifting Garden Keeper airship. Three rare cyan shield blooms on optional high platforms protect for six seconds or one hit and regrow after fourteen seconds. See `SKY_GARDENS.md`.
+
+Clockwork Arboretum adds animated botanical clock machinery, power-routed carriages and a lift, twelve enemies and two high shield detours. See `CLOCKWORK_ARBORETUM.md`.
