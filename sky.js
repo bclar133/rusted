@@ -28,7 +28,7 @@ class SkyWorld extends root.MossWorld{
  interaction(){const p=this.player;for(const c of entities){if(Math.abs(p.x-c.x)>76||Math.abs(p.y-c.y)>90)continue;
  if(c.type==='cache'&&!this.caches.has(c.label))return {type:'cache',id:c.label,label:'Recover a garden memory'};
  if(c.type==='canopyControl'&&!this.canopyOn)return {type:'canopyControl',label:this.seeds.size===3?'Restore the garden irrigation':`Garden controls · ${this.seeds.size}/3 power seeds`};
- if(c.type==='exit')return {type:'exit',label:'Enter the Heart Engine passage'};
+ if(c.type==='exit')return {type:'exit',label:'Enter the Clockwork Arboretum'};
  }return null;}
  interact(){const i=this.interaction();if(!i)return;
  if(i.type==='cache'){this.caches.add(i.id);this.player.interact=.4;this.emit('cache',{id:i.id});this.emit('save');}
