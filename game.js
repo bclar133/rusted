@@ -421,7 +421,7 @@ function render(){
  if(world?.plan.chapter===2&&!['menu','loading'].includes(screen)){renderRootworks();return;}
  const isMenu=screen==='menu'||screen==='loading';const cam=isMenu?(prefs.reduced?0:80+Math.sin(now*.07)*45):(world?.camera||0);
  layer('far_background',cam*.13);
- const middle=images.middle_background;if(middle){const hh=715,ww=middle.width/middle.height*hh;for(let j=0;j<3;j++){const x=j*1750-cam*.38-80;if(x<W&&x+ww>0)ctx.drawImage(middle,x,-12,ww,hh);}}
+ const middle=images.yard_housing;if(middle){const hh=715,ww=middle.width/middle.height*hh,time=isMenu?now:(world?.time||0);for(let j=0;j<3;j++){const x=j*1750-cam*.38-80;if(x<W&&x+ww>0)window.RustedYardFX.draw(ctx,images,A,x,-12,ww,hh,time,prefs.reduced,j*.73);}}
  // The low coolant channels sit behind the actual illustrated terrain.
  const water=ctx.createLinearGradient(0,638,0,720);water.addColorStop(0,'#79b3a238');water.addColorStop(1,'#18483fbb');ctx.fillStyle=water;ctx.fillRect(0,638,W,82);
  ctx.strokeStyle='#cde0c13e';ctx.lineWidth=1;
