@@ -16,7 +16,7 @@ anchors=[]
 vines=Image.open(src/'vines.png').convert('RGBA');w,h=vines.size
 for i in range(3):
  im=vines.crop((round(i*w/3),0,round((i+1)*w/3),h));a=np.array(im.getchannel('A'));labels,n=ndimage.label(a>64);sizes=np.bincount(labels.ravel());sizes[0]=0
- mask=Image.fromarray((labels==sizes.argmax()).astype('uint8')*255).filter(ImageFilter.MaxFilter(7));a[np.array(mask)==0]=0;im.putalpha(Image.fromarray(a));im=im.crop(im.getbbox());save(im,'vine'+str(i));aa=np.array(im.getchannel('A'));ys,xs=np.where(aa[:12]>64);anchors.append({'rootX':float(xs.mean()/im.width) if len(xs) else .5});print('vine',i,im.size)
+ mask=Image.fromarray((labels==sizes.argmax()).astype('uint8')*255).filter(ImageFilter.MaxFilter(7));a[np.array(mask)==0]=0;im.putalpha(Image.fromarray(a));im=im.crop(im.getbbox());im.thumbnail((256,320),Image.Resampling.LANCZOS);save(im,'vine'+str(i));aa=np.array(im.getchannel('A'));ys,xs=np.where(aa[:12]>64);anchors.append({'rootX':float(xs.mean()/im.width) if len(xs) else .5});print('vine',i,im.size)
 p=Path('dist/assets/manifest.js');s=p.read_text();start=s.index('=')+1;end=s.index(';\nwindow.MOSS_LEVEL');d=json.loads(s[start:end]);
 for name in ['housing','frame','rotor','vine0','vine1','vine2']:d['images']['yard_'+name]='assets/yard_'+name+'.webp'
 d['yardVines']=anchors

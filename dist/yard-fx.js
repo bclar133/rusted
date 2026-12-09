@@ -9,7 +9,7 @@ function vineOffset(u,time,phase,strength,reduced=false){
  return {x:gain*(strength*(.45+gust)*tail+Math.sin(time*3.2+phase+u*8)*u*6+Math.sin(time*5.1+u*13+phase)*tail*2),y:gain*Math.sin(time*2.1+phase+u*3)*tail*2};
 }
 function hangingVine(ctx,img,anchorX,anchorY,height,time,phase,strength,reduced,rootX=.5){
- if(!img)return;const width=img.width/img.height*height,bands=28;
+ if(!img)return;const width=img.width/img.height*height,bands=14;
  // Overlapping slices bend flexible stems while leaving the very top attached to the rim.
  for(let i=0;i<bands;i++){
   const u=i/bands,sourceY=u*img.height,sourceH=Math.min(img.height-sourceY,img.height/bands+2),offset=vineOffset(u,time,phase,strength,reduced);

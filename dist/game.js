@@ -5,6 +5,7 @@ const A=window.MOSS_ASSETS,LEVEL=window.MOSS_LEVEL,images={};
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 let W=1280,H=720,dpr=1,world=null,screen='loading',settingsReturn='menu',now=0,accumulator=0,lastTime=0,toastTime=0,helpUntil=0,particles=[],hudCache='',lastSaveTime=0,waterClock=0;
 const keys={left:false,right:false,jump:false,interact:false},press={jump:false,interact:false};
+const yardDiagnostics=new URLSearchParams(location.search).has('diagnostics');
 const coarse=matchMedia('(pointer:coarse)').matches;
 let prefs=read('moss-machine-settings-v1')||{audio:false,music:.3,effects:.45,reduced:matchMedia('(prefers-reduced-motion:reduce)').matches};
 let saved=read('moss-machine-yard-v1'),rootSaved=read('rusted-rootworks-v1'),floodSaved=read('rusted-flooded-v1'),skySaved=read('rusted-sky-v1'),arborSaved=read('rusted-arboretum-v1');
@@ -482,7 +483,7 @@ function loop(t){
  else accumulator=0;
  if(now>toastTime)$('toast').classList.remove('visible');
  if(screen==='play'||screen==='complete'){for(const q of particles){q.life-=dt*.8;q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=75*dt;}particles=particles.filter(q=>q.life>0);}
- audio.tick();render();updateHUD();requestAnimationFrame(loop);
+ const renderStart=yardDiagnostics?performance.now():0;audio.tick();render();updateHUD();if(yardDiagnostics){canvas.dataset.renderMs=(performance.now()-renderStart).toFixed(2);canvas.dataset.frameMs=(elapsed*1000).toFixed(2);canvas.dataset.simTime=world?.time.toFixed(2)||'0';}requestAnimationFrame(loop);
 }
 async function load(){
  let done=0;const entries=Object.entries(A.images);
