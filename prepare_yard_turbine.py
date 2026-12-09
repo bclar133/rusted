@@ -18,7 +18,7 @@ inside=u*u+v*v<1.018**2
 keep=np.ones(a.shape[:2],dtype=np.float32);keep[inside]=hub[inside]/255
 foliage=(a[:,:,1]>a[:,:,0]*1.03)&(a[:,:,1]>a[:,:,2]*1.6)&(a[:,:,0]>a[:,:,2]*1.35)&(a[:,:,1]>105)&(xx<470)&(yy>560)
 keep[foliage]=1
-a[:,:,3]=(a[:,:,3]*keep).astype('uint8');save(Image.fromarray(a),'frame_v2')
+a[:,:,3]=(a[:,:,3]*keep).astype('uint8');save(Image.fromarray(a),'frame_v3')
 rotor=Image.open(src/'rotor.png').convert('RGBA').crop((52,65,1192,1205));rotor.thumbnail((1024,1024),Image.Resampling.LANCZOS);save(rotor,'rotor')
 anchors=[]
 vines=Image.open(src/'vines.png').convert('RGBA');w,h=vines.size
@@ -28,6 +28,6 @@ for i in range(3):
 p=Path('dist/assets/manifest.js');s=p.read_text();start=s.index('=')+1;end=s.index(';\nwindow.MOSS_LEVEL');d=json.loads(s[start:end]);
 for name in ['rotor','vine0','vine1','vine2']:d['images']['yard_'+name]='assets/yard_'+name+'.webp'
 d['images']['yard_housing']='assets/yard_housing_v2.webp'
-d['images']['yard_frame']='assets/yard_frame_v2.webp'
+d['images']['yard_frame']='assets/yard_frame_v3.webp'
 d['yardVines']=anchors
 d['yardTurbine']={'center':[549,510],'radii':[224,312],'angle':-.04,'hubTip':[674,526]};p.write_text(s[:start]+json.dumps(d,separators=(',',':'))+s[end:])
