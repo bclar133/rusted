@@ -34,3 +34,7 @@ The 380-unit bridge leaf uses one transparent sprite and a single uniform scale 
 Production art: `art_source/bridge/long-leaf.png` and `dist/assets/rw_drawbridge.webp`. Built-in image generation derived a long slender horizontal leaf from the approved root-wrapped bridge, removing fixed ground supports, retaining a left circular bearing, low railing and shallow truss; transparent background, no scene or labels. Native aspect ratio is preserved.
 
 Validation: 22 controller/asset checks, including both bridge directions, switch-spam handling, delayed collision and the full Rootworks route. Browser inspected raised, moving and lowered poses and exercised the sound-enabled switch with no game errors.
+
+## Ambient canopy
+
+Sporadic hanging vines sway gently behind the terrain. Three small, shadowed robotic monkeys climb at different phases with articulated arms, legs and cable tails. Paw positions follow the swaying stems. The misty teal silhouettes are decorative and have no collisions, attacks or rewards. Simulation time freezes the canopy on pause; reduced motion lowers sway and climbing speed. `node test-rootworks-fx.cjs` adds five checks for attachment, movement, articulation, pause and culling.

@@ -1,0 +1,9 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const box={window:{}};vm.runInNewContext(fs.readFileSync('dist/rootworks-fx.js','utf8'),box);const fx=box.window.RustedRootworksFX,v=fx.vines[1];
+function test(n,f){f();console.log('PASS '+n);}
+function frame(t,cam=0,reduced=false){const trace=[];const ctx=new Proxy({},{get:(o,k)=>o[k]||((...a)=>trace.push([k,...a]))});return {counts:fx.draw(ctx,cam,1280,t,reduced),trace};}
+test('Vine roots stay fixed while lower stems move, with reduced motion supported',()=>{assert.deepEqual(fx.point(v,0,0),fx.point(v,0,8));const a=fx.point(v,1,0),b=fx.point(v,1,8),c=fx.point(v,1,0,true),d=fx.point(v,1,8,true);assert.notEqual(a.x,b.x);assert(Math.abs((c.x-d.x)/(a.x-b.x)-.25)<1e-9);});
+test('Monkeys climb both directions and reverse smoothly within their vines',()=>{let up=false,down=false;for(let t=0;t<80;t+=.1){const a=fx.pose(v,t),b=fx.pose(v,t+.01);assert(a.u>=.24-1e-9&&a.u<=.69+1e-9);assert(Math.abs(a.body.y-b.body.y)<.3);up ||= !a.down;down ||= a.down;}assert(up&&down);});
+test('Articulated hands and feet follow the moving vine and change climbing poses',()=>{const a=fx.pose(v,2),b=fx.pose(v,2.3);for(const c of a.contacts)assert.equal(JSON.stringify({x:c.x,y:c.y}),JSON.stringify(fx.point(v,c.u,2)));assert.notEqual(a.contacts[0].y-a.body.y,b.contacts[0].y-b.body.y);assert.notEqual(a.tail,b.tail);});
+test('Pause freezes all foliage and monkey motion without changing world data',()=>{const before=JSON.stringify(fx.vines);assert.deepEqual(frame(12),frame(12));assert.notDeepEqual(frame(12).trace,frame(12.3).trace);assert.equal(JSON.stringify(fx.vines),before);});
+test('Canopy stays sparse, monkeys are occasional, and offscreen scenery is culled',()=>{assert.equal(fx.vines.filter(v=>v.monkey).length,3);assert(frame(2).counts.visible<=5);assert.equal(frame(2).counts.monkeys,1);assert.equal(frame(2,20000).counts.visible,0);});

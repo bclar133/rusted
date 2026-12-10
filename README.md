@@ -34,9 +34,10 @@ node test-enemy-render.cjs
 node test-sky.cjs
 node test-arboretum.cjs
 node test-yard-fx.cjs
+node test-rootworks-fx.cjs
 ```
 
-These 62 checks cover movement, collisions, level traversal, bridge rotation, checkpoints, pumps, enemies, asset references and changing water animation frames.
+These 67 checks cover movement, collisions, level traversal, bridge rotation, checkpoints, pumps, enemies, asset references and changing water animation frames.
 
 ## Project layout
 
