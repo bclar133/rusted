@@ -35,6 +35,12 @@ Production art: `art_source/bridge/long-leaf.png` and `dist/assets/rw_drawbridge
 
 Validation: 22 controller/asset checks, including both bridge directions, switch-spam handling, delayed collision and the full Rootworks route. Browser inspected raised, moving and lowered poses and exercised the sound-enabled switch with no game errors.
 
-## Ambient canopy
+## Ambient canopy — approved painted replacement
 
-Sporadic hanging vines sway gently behind the terrain. Three small, shadowed robotic monkeys climb at different phases with articulated arms, legs and cable tails. Paw positions follow the swaying stems. The misty teal silhouettes are decorative and have no collisions, attacks or rewards. Simulation time freezes the canopy on pause; reduced motion lowers sway and climbing speed. `node test-rootworks-fx.cjs` adds five checks for attachment, movement, articulation, pause and culling.
+Eleven sporadic hanging vines use three textured botanical cutouts. Three vines have a small resting robotic monkey with both hands and both feet wrapped around the same stem. The complete body/vine sprite shares a single fixed-root pendulum transform (seven degrees each way). No climbing translation or procedural stick figure remains. Plain vines bend in overlapping textured strips with greater movement at their tips.
+
+A separate 64-frame head/gaze atlas overlays an exact transparent slot in the body art. Gentle head tilt, small eye glances and a short blink animate without disturbing the four grip points. This is an ambient timed glance, not live player tracking. All canopy motion uses simulation time, stops on pause, and runs slower with a smaller swing under reduced motion. Teal atmospheric tint places it behind the terrain; canopy objects have no collisions, damage or rewards.
+
+Approved source paintings are in `art_source/rootworks_canopy/`. Built-in image generation produced a resting macaque with four explicit grip contacts on a continuous mossy stem, looking down toward the viewer, and three irregular botanical lianas, matching the approved Rootworks illustration. `prepare_rootworks_canopy.py` packages the paintings and the approved local head/eye animation into WebP production assets. It requires Pillow and NumPy. Body/root registration is (275,8) in a 512×768 frame; head slot is (140,151,108,102), with 8×8 atlas cells. Alpha is preserved.
+
+`node test-rootworks-fx.cjs` covers fixed roots, stronger/reduced sway, four-contact registration through rotation, separate head frames, pause and culling. All 67 automated checks pass, including the full Rootworks route. Production raster inspection confirms the transparent head slot and 64 unique equal-sized animation frames.
