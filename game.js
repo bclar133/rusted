@@ -192,6 +192,7 @@ function renderRootworks(){
  // Distant structural pipes move independently of the misty backdrop.
  ctx.save();ctx.globalAlpha=.22;ctx.strokeStyle='#637d65';ctx.lineWidth=18;
  for(let i=0;i<8;i++){const x=i*900-cam*.45;ctx.beginPath();ctx.moveTo(x,-50);ctx.bezierCurveTo(x+200,200,x+60,420,x+350,730);ctx.stroke();}ctx.restore();
+ RustedRootworksFX.draw(ctx,cam,W,s.time,prefs.reduced);
  for(const t of s.terrain)rootTerrain(t,cam);
  drawRootBridge(s,cam);
  const lift=s.platform,im=images.rw_lift;
