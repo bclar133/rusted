@@ -2,7 +2,7 @@
 
 An illustrated 2D platformer about a small maintenance robot restoring an abandoned city reclaimed by nature.
 
-Five playable regions are included: **The Waking Yard**, **Rootworks**, **The Flooded Exchange**, **Sky Gardens**, and **Clockwork Arboretum**. The campaign is planned for ten regions; regions 6–10 are not implemented yet.
+Six playable regions are included: **The Waking Yard**, **Rootworks**, **The Flooded Exchange**, **Sky Gardens**, **Clockwork Arboretum**, and **Stormglass Observatory**. The campaign is planned for ten regions; regions 7–10 are not implemented yet.
 
 ## Play locally
 
@@ -35,9 +35,10 @@ node test-sky.cjs
 node test-arboretum.cjs
 node test-yard-fx.cjs
 node test-rootworks-fx.cjs
+node test-stormglass.cjs
 ```
 
-These 67 checks cover movement, collisions, level traversal, bridge rotation, checkpoints, pumps, enemies, asset references and changing water animation frames.
+These 83 checks cover movement, collisions, level traversal, bridge rotation, checkpoints, pumps, enemies, asset references and changing water animation frames.
 
 ## Project layout
 
@@ -58,3 +59,5 @@ Sky Gardens adds ten enemies, animated waterfalls and a drifting Garden Keeper a
 Clockwork Arboretum adds animated botanical clock machinery, power-routed carriages and a lift, twelve enemies and two high shield detours. See `CLOCKWORK_ARBORETUM.md`.
 
 The Waking Yard turbine rotates inside a fixed housing, and hanging foliage bends with its airflow. See `WAKING_YARD_TURBINE.md`.
+
+Stormglass Observatory introduces short precision jumps on glass panels that fall 0.4 seconds after contact, sixteen enemies, two high shield detours and the tilting Watching Eye telescope. See `STORMGLASS.md` for behaviour and validation scope.

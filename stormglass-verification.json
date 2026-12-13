@@ -1,0 +1,21 @@
+{
+  "checks_passed": [
+    "Region six has sixteen enemies, three checkpoints and short precision gaps",
+    "The first missed glass jump has a safe catch and a controller-reachable way back up",
+    "Glass triggers from top contact; passing below does not arm it",
+    "Glass remains solid for exactly 0.4 seconds, then removes support and coyote escape",
+    "An early jump leaves the panel before release while the falling panel cannot carry the robot",
+    "Dropped panels reset after three seconds and death clears transient collapse states",
+    "Continue restores the saved checkpoint and telescope; replay starts at the entrance",
+    "Two rare high shields require a detour and are reachable with the existing jump",
+    "A bloom absorbs one enemy hit but never protects from the fall volume",
+    "Telescope needs all seeds and an explicit interaction, then opens smoothly; exit is separate",
+    "Lens crawler gives a long warning, a brief lunge and a clear recovery",
+    "Storm Moth telegraphs its dive and rises back to its hover height",
+    "Both enemy types take stomp damage, enter defeat, and no longer damage the player",
+    "Telescope tilts around one fixed axle, retains perspective and animates under reduced motion",
+    "Closed eye has no beam, powered eye has a lens-aligned beam, and pause freezes both",
+    "Complete controller route crosses every panel chain, gets three seeds and checkpoints without deaths"
+  ],
+  "scope": "Controller traversal without enemies plus separate combat, saving, shield, collision and render-motion tests. Browser presentation checked separately."
+}
