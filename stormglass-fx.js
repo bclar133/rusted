@@ -1,7 +1,7 @@
 /* Painted observatory layers, projected lens and fixed-axle elevation scan. */
 (function(root){
 'use strict';
-function pose(time,reduced=false){const t=time*(reduced?.35:1);return {angle:-(reduced?1:4)*Math.PI/180*Math.sin(t*Math.PI/6),ring:t*.035};}
+function pose(time,reduced=false){const t=time*(reduced?.35:1);return {angle:-(reduced?.8:3)*Math.PI/180*Math.sin(t*Math.PI/6),ring:t*.035};}
 function watchingEye(ctx,images,art,time,reduced,opening){
  const {angle,ring}=pose(time,reduced),g=art.stormglass,p=g.pivot,[cx,cy]=g.lensCenter,[rx,ry]=g.lensRadii,body=images.obs_barrel,lens=images.obs_lens,shutter=images.obs_shutter;
  if(!body||!lens||!shutter)return;
