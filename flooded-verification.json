@@ -7,6 +7,7 @@
     "Flooding hides the lower memory and draining reveals it",
     "Deep water reboots quickly; the opening background gush adds no damage volume",
     "Sluice requires three seeds and explicit exit interaction",
+    "First drone allows a damage-free landing and onward jump across patrol phases at 60/120 Hz",
     "Complete controller traversal clears both basins, all checkpoints and six-enemy route"
   ]
 }

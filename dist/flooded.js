@@ -19,7 +19,8 @@ const plan={title:'Rusted — The Flooded Exchange',chapter:3,world:{width:8000,
  checkpoints:[{x:110,y:560},{x:2040,y:500},{x:3000,y:400},{x:6100,y:500}],
  enemies:[
  {id:'fxCrawlerA',kind:'crawler',x:1650,y:500,homeY:500,w:55,h:42,min:1560,max:1710,speed:48,hp:1},
- {id:'fxDroneA',kind:'drone',x:3580,y:320,homeY:320,w:68,h:44,min:3520,max:3650,speed:46,hp:1},
+ // Keep the first dive above a grounded robot: the preceding gap already commits the player to a landing.
+ {id:'fxDroneA',kind:'drone',x:3580,y:265,homeY:265,w:68,h:44,min:3520,max:3650,speed:46,hp:1},
  {id:'fxMoth',kind:'moth',x:4190,y:345,homeY:345,w:80,h:70,min:4130,max:4290,speed:42,hp:2},
  {id:'fxHauler',kind:'hauler',x:5710,y:400,homeY:400,w:82,h:116,min:5620,max:5790,speed:29,hp:3},
  {id:'fxCrawlerB',kind:'crawler',x:6630,y:480,homeY:480,w:55,h:42,min:6550,max:6670,speed:52,hp:1},
