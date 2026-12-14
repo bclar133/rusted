@@ -36,9 +36,10 @@ node test-arboretum.cjs
 node test-yard-fx.cjs
 node test-rootworks-fx.cjs
 node test-stormglass.cjs
+node test-progression.cjs
 ```
 
-These 83 checks cover movement, collisions, level traversal, bridge rotation, checkpoints, pumps, enemies, asset references and changing water animation frames.
+These 99 checks cover movement, collisions, level traversal, bridge rotation, checkpoints, pumps, enemies, asset references and changing water animation frames.
 
 ## Project layout
 
@@ -61,3 +62,5 @@ Clockwork Arboretum adds animated botanical clock machinery, power-routed carria
 The Waking Yard turbine rotates inside a fixed housing, and hanging foliage bends with its airflow. See `WAKING_YARD_TURBINE.md`.
 
 Stormglass Observatory introduces short precision jumps on glass panels that fall 0.4 seconds after contact, sixteen enemies, two high shield detours and the tilting Watching Eye telescope. See `STORMGLASS.md` for behaviour and validation scope.
+
+The main menu has a ten-region snaking progression map. Each completion earns 1–3 stars for time, damage and deaths; best stars persist across replays. Targets appear on the selected map node and the active run clock. See `PROGRESSION.md` for initial targets, save migration and rating rules.
