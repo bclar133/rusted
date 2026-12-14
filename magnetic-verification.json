@@ -1,0 +1,21 @@
+{
+  "checks_passed": [
+    "Region seven reuses four animated enemy types, with 18 enemies, four springs and three checkpoints",
+    "All four springs reach their intended platforms with Jump released at 60 and 120 Hz",
+    "The first three upper routes exceed the normal jump rise; boost is materially stronger",
+    "Spring contact compresses for 0.12 seconds, launches once and never needs a second button press",
+    "Passing under a spring does not charge it, and airborne steering remains responsive",
+    "A normal jump remains variable-height away from springs",
+    "First spring recovery ledge catches a missed approach and allows a jump back",
+    "Freight lift starts stationary, powers at its switch, and carries the player without sliding",
+    "Continue preserves circuit, medals, clock and checkpoint; replay clears transient spring states",
+    "Two shields sit on optional high ledges, are reachable and absorb exactly one hit",
+    "Core requires three seeds and explicit interaction, with a separate exit",
+    "All enemy kinds can be stomped to defeat and stop damaging after death",
+    "Background lifts oppose their counterweights, differ in phase, preserve bounds and freeze on pause",
+    "Rigid spring pieces retain size while only the coil compresses",
+    "Complete route crosses every spring and lift, collects seeds and checkpoints, without free shields",
+    "A controller-driven clean completion with all 18 enemies needs no shield bloom and earns three stars"
+  ],
+  "scope": "Real controller route with all 18 enemies and blooms unavailable: clean completion; independent 60/120 Hz spring, save, combat and render-motion checks."
+}
