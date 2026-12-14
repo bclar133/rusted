@@ -2,12 +2,12 @@
 (function(root){
 'use strict';
 const levels=Object.freeze([
- {id:1,name:'The Waking Yard',short:'Waking Yard',image:'assets/yard_housing_v2.webp',three:180,two:300,x:64,y:88},
- {id:2,name:'Rootworks',short:'Rootworks',image:'assets/rw_background.webp',three:240,two:420,x:189,y:72},
- {id:3,name:'The Flooded Exchange',short:'Flooded Exchange',image:'assets/fx_background.webp',three:240,two:420,x:314,y:96},
- {id:4,name:'Sky Gardens',short:'Sky Gardens',image:'assets/sky_background.webp',three:240,two:420,x:439,y:72},
- {id:5,name:'Clockwork Arboretum',short:'Clockwork Arboretum',image:'assets/arb_background.webp',three:300,two:480,x:564,y:96},
- {id:6,name:'Stormglass Observatory',short:'Stormglass Observatory',image:'assets/obs_backplate.webp',three:240,two:420,x:564,y:239},
+ {id:1,name:'The Waking Yard',short:'Waking Yard',image:'assets/yard_housing_v2.webp',three:35,two:55,x:64,y:88},
+ {id:2,name:'Rootworks',short:'Rootworks',image:'assets/rw_background.webp',three:55,two:85,x:189,y:72},
+ {id:3,name:'The Flooded Exchange',short:'Flooded Exchange',image:'assets/fx_background.webp',three:55,two:85,x:314,y:96},
+ {id:4,name:'Sky Gardens',short:'Sky Gardens',image:'assets/sky_background.webp',three:50,two:80,x:439,y:72},
+ {id:5,name:'Clockwork Arboretum',short:'Clockwork Arboretum',image:'assets/arb_background.webp',three:90,two:140,x:564,y:96},
+ {id:6,name:'Stormglass Observatory',short:'Stormglass Observatory',image:'assets/obs_backplate.webp',three:65,two:100,x:564,y:239},
  ...[7,8,9,10].map((id,i)=>({id,name:`Region ${id}`,short:'Uncharted',image:null,three:null,two:null,x:439-i*125,y:i%2?239:255}))
 ].map(Object.freeze));
 function number(n,fallback=0){return Number.isFinite(n)&&n>=0?n:fallback;}
