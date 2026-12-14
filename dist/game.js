@@ -570,7 +570,7 @@ async function loadArtwork(entries,pool,onProgress,ImageType=Image){
 }
 async function load(){
  const entries=Object.entries(A.images);
- try{await loadArtwork(entries,images,done=>{$('loadProgress').style.width=done/entries.length*100+'%';});$('seedIcon').src=A.images.power_seed;updateSound();showScreen('menu');const requestedChapter=Number(new URLSearchParams(location.search).get('chapter'));if([2,3,4,5,6].includes(requestedChapter))startGame(false,requestedChapter);requestAnimationFrame(loop);}
+ try{await loadArtwork(entries,images,done=>{$('loadProgress').style.width=done/entries.length*100+'%';});$('seedIcon').src=A.images.power_seed;updateSound();showScreen('menu');const requestedChapter=Number(new URLSearchParams(location.search).get('chapter'));if([2,3,4,5,6,7].includes(requestedChapter))startGame(false,requestedChapter);requestAnimationFrame(loop);}
  catch(err){$('loadStatus').textContent='Some artwork could not load. Keep the assets folder beside index.html, then reload.';const button=document.createElement('button');button.className='primary';button.textContent='Try again';button.onclick=()=>location.reload();$('loading').append(button);console.error('Artwork loading failed:',err);}
 }
 load();
