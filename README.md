@@ -37,9 +37,10 @@ node test-yard-fx.cjs
 node test-rootworks-fx.cjs
 node test-stormglass.cjs
 node test-progression.cjs
+node test-loading.cjs
 ```
 
-These 99 checks cover movement, collisions, level traversal, bridge rotation, checkpoints, pumps, enemies, asset references and changing water animation frames.
+These 101 checks cover movement, collisions, level traversal, bridge rotation, checkpoints, pumps, enemies, asset references and changing water animation frames.
 
 ## Project layout
 
