@@ -9,10 +9,11 @@ class MossWorld {
   this.checkpoint=saved?.checkpoint||0;this.time=saved?.time||0;this.completed=false;this.deaths=saved?.deaths||0;
   this.platform={id:'rail01',x:2800,y:500,width:180,dx:0};this.platformTime=0;
   this.player={x:110,y:560,vx:0,vy:0,w:38,h:64,facing:1,hp:3,grounded:true,on:null,coyote:.1,buffer:0,invuln:0,hurt:0,interact:0,respawn:0,dead:false,deathTime:0,animTime:0,stepDistance:0};
+  this.ratingVersion=1;this.ratingEligible=!saved||(saved.ratingVersion===1&&saved.ratingEligible!==false);this.damageTaken=Math.max(0,saved?.damageTaken||0);
   this.viewportWidth=1280;this.camera=0;this.shake=0;this.resetEnemies();this.spawn(false);
  }
  emit(type,data={}){this.events.push({type,...data});}
- snapshot(){return {seeds:[...this.seeds],caches:[...this.caches],powered:this.powered,checkpoint:this.checkpoint,time:this.time,deaths:this.deaths,completed:this.completed};}
+ snapshot(){return {ratingVersion:1,ratingEligible:this.ratingEligible,damageTaken:this.damageTaken,seeds:[...this.seeds],caches:[...this.caches],powered:this.powered,checkpoint:this.checkpoint,time:this.time,deaths:this.deaths,completed:this.completed};}
  resetEnemies(){this.enemies=[
   {id:'warden',kind:'warden',x:2110,y:530,homeY:530,w:38,h:76,min:2010,max:2240,speed:36,hp:2},
   {id:'crawler',kind:'crawler',x:3370,y:560,homeY:560,w:55,h:42,min:3310,max:3440,speed:49,hp:1},
@@ -32,7 +33,7 @@ class MossWorld {
  }
  hurt(sourceX){
   const p=this.player;if(p.invuln>0||p.dead||p.respawn>0)return;
-  p.hp--;p.invuln=1.6;p.hurt=.4;p.vx=p.x<sourceX?-180:180;p.vy=-150;this.shake=.22;
+  this.damageTaken++;p.hp--;p.invuln=1.6;p.hurt=.4;p.vx=p.x<sourceX?-180:180;p.vy=-150;this.shake=.22;
   this.emit('hurt');if(p.hp<=0)this.die('energy');
  }
  surfaces(){return this.powered?[...this.terrain,{id:'rail01',x:this.platform.x,width:180,top_y:500,collision:'one_way'}]:this.terrain;}

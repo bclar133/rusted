@@ -1,6 +1,7 @@
 (function(){
 'use strict';
 const $=id=>document.getElementById(id),canvas=$('canvas'),ctx=canvas.getContext('2d',{alpha:false});
+const P=window.RustedProgression;
 const A=window.MOSS_ASSETS,LEVEL=window.MOSS_LEVEL,images={};
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 let W=1280,H=720,dpr=1,world=null,screen='loading',settingsReturn='menu',now=0,accumulator=0,lastTime=0,toastTime=0,helpUntil=0,particles=[],hudCache='',lastSaveTime=0,waterClock=0;
@@ -16,9 +17,40 @@ let unlockedFlood=!!read('rusted-flooded-unlocked')||!!rootSaved?.completed||!!f
 let unlockedRoot=!!read('rusted-rootworks-unlocked')||!!saved?.completed||!!rootSaved;
 function read(key){try{return JSON.parse(localStorage.getItem(key)||'null');}catch{return null;}}
 function write(key,data){try{localStorage.setItem(key,JSON.stringify(data));}catch{}}
+function chapterSaves(){return [saved,rootSaved,floodSaved,skySaved,arborSaved,stormSaved];}
+function chapterFlags(){return [true,unlockedRoot,unlockedFlood,unlockedSky,unlockedArbor,unlockedStorm];}
+let progression=P.migrate(read('rusted-progression-v1')||{},chapterSaves());write('rusted-progression-v1',progression);
+let selectedChapter=clamp(Number(read('rusted-last-chapter'))||1,1,6);
+function starIcons(n){return [1,2,3].map(i=>`<span class="rating-star ${i<=n?'filled':''}" aria-hidden="true">★</span>`).join('');}
+function rememberRating(ch,slot){progression=P.record(progression,ch,slot);write('rusted-progression-v1',progression);}
+function selectRegion(ch){
+ const l=P.levels[ch-1],status=P.state(ch,progression,chapterSaves(),chapterFlags());selectedChapter=ch;
+ for(const b of document.querySelectorAll('.route-node'))b.setAttribute('aria-pressed',Number(b.dataset.chapter)===ch?'true':'false');
+ $('selectedLevelName').textContent=`${ch}. ${l.name}`;
+ $('selectedLevelBest').textContent=status.stars?`${status.stars}/3 stars · best ${P.clock(status.bestTime)}`:'Ready to explore';
+ $('selectedCriteria').textContent=l.three?`3★ ≤ ${P.clock(l.three)}, no damage or deaths · 2★ ≤ ${P.clock(l.two)} · 1★ finish`:'This region is still in development.';
+ $('playSelected').disabled=!status.playable;$('playSelected').textContent=status.stars?'Replay level':'Play level';
+}
+function renderRouteMap(){
+ const saves=chapterSaves(),flags=chapterFlags(),states=P.levels.map(l=>P.state(l.id,progression,saves,flags));
+ let paths='';for(let i=0;i<9;i++){const a=P.levels[i],b=P.levels[i+1];let d;
+  if(a.x===b.x)d=`M ${a.x} ${a.y} C ${a.x+70} ${a.y+25} ${b.x+70} ${b.y-25} ${b.x} ${b.y}`;
+  else{const mid=(a.x+b.x)/2;d=`M ${a.x} ${a.y} C ${mid} ${a.y} ${mid} ${b.y} ${b.x} ${b.y}`;}
+  paths+=`<path d="${d}" class="route-line ${states[i+1].playable?'earned-route':''}"/>`;
+ }
+ $('routePaths').innerHTML=paths;$('routeNodes').replaceChildren();
+ for(const l of P.levels){const st=states[l.id-1],button=document.createElement('button');button.type='button';button.className='route-node'+(st.playable?' available':' locked')+(st.stars?' completed':'');button.dataset.chapter=l.id;button.style.left=l.x/630*100+'%';button.style.top=l.y/350*100+'%';button.disabled=!st.playable;
+  const reason=!st.available?'In development':!st.earned?`Complete level ${l.id-1} to unlock`:'Unlocked';button.title=`${l.name} · ${reason}`;button.setAttribute('aria-label',`Level ${l.id}: ${l.name}. ${st.stars} of 3 stars. ${reason}.`);button.setAttribute('aria-pressed','false');
+  button.innerHTML=`<span class="region-medallion">${l.image?`<img src="${l.image}" alt="">`:'<span class="uncharted-mark">?</span>'}<b>${l.id}</b>${!st.playable?'<i aria-hidden="true">◆</i>':''}</span><span class="region-name">${l.short}</span><span class="region-stars">${starIcons(st.stars)}</span>`;
+  button.onclick=()=>selectRegion(l.id);$('routeNodes').append(button);
+ }
+ $('mapStarTotal').textContent=Object.values(progression).reduce((n,r)=>n+(r.stars||0),0)+' / 30 ★';
+ if(!states[selectedChapter-1]?.playable)selectedChapter=1;selectRegion(selectedChapter);
+}
+$('playSelected').onclick=()=>{if(P.state(selectedChapter,progression,chapterSaves(),chapterFlags()).playable)startGame(false,selectedChapter);};
 function storeGame(){if(!world)return;const ch=world.plan.chapter||1,slot=world.snapshot();
  if(ch===6){stormSaved=slot;unlockedStorm=true;write('rusted-stormglass-v1',slot);}else if(ch===5){arborSaved=slot;unlockedArbor=true;write('rusted-arboretum-v1',slot);}else if(ch===4){skySaved=slot;unlockedSky=true;write('rusted-sky-v1',slot);}else if(ch===3){floodSaved=slot;unlockedFlood=true;write('rusted-flooded-v1',slot);}else if(ch===2){rootSaved=slot;unlockedRoot=true;write('rusted-rootworks-v1',slot);}else{saved=slot;write('moss-machine-yard-v1',slot);}
- write('rusted-last-chapter',ch);if(world.completed&&ch===1){unlockedRoot=true;write('rusted-rootworks-unlocked',true);}if(world.completed&&ch===2){unlockedFlood=true;write('rusted-flooded-unlocked',true);}if(world.completed&&ch===3){unlockedSky=true;write('rusted-sky-unlocked',true);}if(world.completed&&ch===5){unlockedStorm=true;write('rusted-stormglass-unlocked',true);}if(world.completed&&ch===4){unlockedArbor=true;write('rusted-arboretum-unlocked',true);}
+ if(world.completed)rememberRating(ch,slot);write('rusted-last-chapter',ch);if(world.completed&&ch===1){unlockedRoot=true;write('rusted-rootworks-unlocked',true);}if(world.completed&&ch===2){unlockedFlood=true;write('rusted-flooded-unlocked',true);}if(world.completed&&ch===3){unlockedSky=true;write('rusted-sky-unlocked',true);}if(world.completed&&ch===5){unlockedStorm=true;write('rusted-stormglass-unlocked',true);}if(world.completed&&ch===4){unlockedArbor=true;write('rusted-arboretum-unlocked',true);}
 }
 
 class Soundscape{
@@ -84,9 +116,10 @@ function showScreen(next){
  screen=next;for(const [id,state]of[['loading','loading'],['menu','menu'],['pauseMenu','pause'],['settings','settings'],['complete','complete']])$(id).classList.toggle('hidden',next!==state);
  const gameVisible=['play','pause','settings','complete'].includes(next)&&world;
  $('hud').classList.toggle('hidden',!gameVisible);$('objective').classList.toggle('hidden',next!=='play');$('touch').classList.toggle('hidden',!coarse||next!=='play');$('help').classList.toggle('hidden',next!=='play'||now>helpUntil||coarse);$('prompt').classList.add('hidden');
+ $('runRating').classList.toggle('hidden',next!=='play');
  $('cornerLabel').classList.toggle('hidden',next!=='menu');
  if(next!=='play'){resetKeys();$('toast').classList.remove('visible');}
- if(next==='menu'){$('continue').classList.toggle('hidden',!saved&&!rootSaved&&!floodSaved&&!skySaved&&!arborSaved&&!stormSaved);$('rootworks').classList.toggle('hidden',!unlockedRoot);$('flooded').classList.toggle('hidden',!unlockedFlood);$('sky').classList.toggle('hidden',!unlockedSky);$('arboretum').classList.toggle('hidden',!unlockedArbor);$('stormglass').classList.toggle('hidden',!unlockedStorm);$('newGame').textContent=saved?'New game':'Start game';$('newGame').classList.toggle('primary',!saved);$('newGame').classList.toggle('quiet',!!saved);}
+ if(next==='menu'){$('continue').classList.toggle('hidden',!chapterSaves().some(Boolean));$('newGame').textContent=progression[1]?.stars?'Replay level 1':'Begin journey';$('newGame').classList.toggle('primary',!saved);$('newGame').classList.toggle('quiet',!!saved);renderRouteMap();}
  if(next==='pause')document.querySelector('#pauseMenu h2').textContent=world?.plan.chapter===6?'Let the Eye watch the clouds.':world?.plan.chapter===5?'Let the clock keep time.':world?.plan.chapter===4?'Let the gardens sway.':world?.plan.chapter===3?'Let the waters settle.':world?.plan.chapter===2?'The roots can wait.':'The yard can wait.';
  if(next==='play')canvas.focus({preventScroll:true});
 }
@@ -103,7 +136,7 @@ function pause(){if(screen!=='play')return;storeGame();$('pauseStats').textConte
 function settings(){settingsReturn=screen;showScreen('settings');$('audioEnabled').checked=prefs.audio;$('musicVolume').value=prefs.music*100;$('effectsVolume').value=prefs.effects*100;$('reducedMotion').checked=prefs.reduced;$('closeSettings').focus();}
 function toast(text,duration=3.6){$('toast').textContent=text;toastTime=now+duration;$('toast').classList.add('visible');}
 function updateSound(){audio.update();$('soundSlash').classList.toggle('hidden',prefs.audio);$('sound').setAttribute('aria-label',prefs.audio?'Mute sound':'Turn sound on');write('moss-machine-settings-v1',prefs);}
-$('stormglass').onclick=()=>startGame(false,6);$('arboretum').onclick=()=>startGame(false,5);$('sky').onclick=()=>startGame(false,4);$('rootworks').onclick=()=>startGame(false,2);$('flooded').onclick=()=>startGame(false,3);$('nextLevel').onclick=()=>startGame(false,(world.plan.chapter||1)+1);$('newGame').onclick=()=>startGame(false,1);$('continue').onclick=()=>startGame(true);
+$('nextLevel').onclick=()=>startGame(false,(world.plan.chapter||1)+1);$('newGame').onclick=()=>startGame(false,1);$('continue').onclick=()=>startGame(true);
 $('pause').onclick=pause;$('resume').onclick=()=>showScreen('play');$('menuSettings').onclick=settings;$('pauseSettings').onclick=settings;
 $('restartCheckpoint').onclick=()=>{world.spawn();showScreen('play');};
 $('backMenu').onclick=()=>{storeGame();showScreen('menu');};$('completeMenu').onclick=()=>showScreen('menu');$('exploreAgain').onclick=()=>startGame(false,world?.plan.chapter||1);
@@ -155,7 +188,9 @@ function processEvents(){
   else if(e.type==='shutdown')toast(e.reason==='fall'?'A little detour. Rebooting at your checkpoint…':'Energy depleted. Rebooting…',2.1);
   else if(e.type==='enemyDefeat')burst(e.x,e.y-20,'#d4c49b',7);
   else if(e.type==='complete'){
-   const ch=world.plan.chapter||1;document.querySelector('#complete .eyebrow').textContent=['CHAPTER ONE RESTORED','CHAPTER TWO RESTORED','CHAPTER THREE RESTORED','CHAPTER FOUR RESTORED','CHAPTER FIVE RESTORED · 5 / 10','CHAPTER SIX RESTORED · 6 / 10'][ch-1];
+   const ch=world.plan.chapter||1,run=world.snapshot(),rating=P.rate(ch,run),previous=progression[ch]?.stars||0;rememberRating(ch,run);
+   $('completionRating').innerHTML=`<div class="completion-stars" aria-label="${rating} of 3 stars">${starIcons(rating)}</div><strong>${rating}/3 stars${rating>previous?' · New best!':''}</strong><span>${P.clock(run.time,true)} · ${run.damageTaken} damage · ${run.deaths} deaths · Best: ${progression[ch].stars}/3</span><small>3★ ≤ ${P.clock(P.levels[ch-1].three)}, no damage or deaths · 2★ ≤ ${P.clock(P.levels[ch-1].two)} · 1★ finish</small>`;
+   document.querySelector('#complete .eyebrow').textContent=['CHAPTER ONE RESTORED','CHAPTER TWO RESTORED','CHAPTER THREE RESTORED','CHAPTER FOUR RESTORED','CHAPTER FIVE RESTORED · 5 / 10','CHAPTER SIX RESTORED · 6 / 10'][ch-1];
    document.querySelector('#complete h2').textContent=['The yard is awake.','The roots are breathing.','The exchange flows again.','The gardens reach for the light.','The arboretum keeps time again.','The Eye sees beyond the storm.'][ch-1];
    document.querySelector('#complete p').innerHTML=['Light returns to the old machinery.<br>Follow the roots into the city below.','The old pump turns again.<br>Beyond the sluice lies the Flooded Exchange.','The station pumps turn steadily.<br>High above, the Sky Gardens await.','Water returns to the hanging gardens.<br>Beyond the glass, the Clockwork Arboretum awaits.','The botanical clock turns steadily.<br>Beyond the canopy, Stormglass Observatory awaits.','The telescope finds the stars again.<br>Four more regions remain beyond the storm.'][ch-1];
    $('nextLevel').classList.toggle('hidden',ch===6);$('nextLevel').textContent=ch===5?'Enter Stormglass Observatory':ch===4?'Enter Clockwork Arboretum':ch===3?'Enter Sky Gardens':ch===1?'Enter Rootworks':'Enter the Flooded Exchange';$('exploreAgain').textContent='Replay this chapter';
@@ -502,6 +537,7 @@ function updateHUD(){
  if(cache!==hudCache){$('energy').innerHTML=Array.from({length:3},(_,i)=>`<span class="energy-cell ${i>=p.hp?'empty':''}"></span>`).join('');$('energy').setAttribute('aria-label',`${p.hp} of 3 energy`);$('seedCount').innerHTML=world.seeds.size+' <small>/ 3</small>';hudCache=cache;}
  $('routeProgress').style.width=clamp(p.x/world.plan.world.width*100,0,100)+'%';
  const objective=world.plan.chapter===6?(world.eyeOn?'Reach the onward passage':world.seeds.size===3?'Power and align the Watching Eye':`Explore Stormglass · ${world.seeds.size}/3 power seeds`):world.plan.chapter===5?(world.clockOn?'Reach the onward passage':world.seeds.size===3?'Synchronise the botanical clock':p.x<2540?(world.routing==='carriage'?'Board the rail carriage · cross the gap':'Route power back to the rail carriage'):p.x<4010?(world.routing==='lift'?'Ride the lift to the upper landing':'Route power to the lift at the east switch'):`Explore the arboretum · ${world.seeds.size}/3 power seeds`):world.plan.chapter===4?(world.canopyOn?'Reach the greenhouse gate':world.seeds.size===3?'Restore the garden irrigation':`Explore Sky Gardens · ${world.seeds.size}/3 power seeds`):world.plan.chapter===3?(world.sluiceOn?'Reach the canopy passage':world.seeds.size===3?'Restore the exchange sluice':p.x<1800?'Cross the broken transit platforms':p.x<2820?(world.raised[0]?'Ride the float to the upper platform':'Fill the first basin · raise its float'):p.x>4380&&p.x<5420?(world.raised[1]?'Ride the second float · reach the far bank':'Fill the second basin · raise its float'):`Recover power seeds · ${world.seeds.size}/3`):world.plan.chapter===2?(world.pumpOn?'Reach the exchange passage':world.seeds.size===3?'Restore the root pump':world.bridgeMotion&&p.x<2300?(world.routing==='bridge'?'Lowering the root bridge…':'Raising the root bridge…'):p.x<1920?(world.routing==='lift'?'Find the switch · lower the root bridge':'Cross the lowered root bridge'):p.x<2300?'Route power to the freight lift':p.x<3200?'Power the lift · ride to the upper landing':`Restore the pump · ${world.seeds.size}/3 power seeds`):world.powered?'Reach the old exit hatch':world.seeds.size===3?'Find the socket · restore the crossing':`Find the power seeds · ${world.seeds.size}/3`;
+ const rule=P.levels[(world.plan.chapter||1)-1],target=P.clean(world)&&world.time<=rule.three+1e-7?`3★ ≤ ${P.clock(rule.three)}`:world.time<=rule.two+1e-7?`2★ ≤ ${P.clock(rule.two)}`:'1★ · finish';const ratingText=`${P.clock(world.time)} · ${target}`;if($('runRating').textContent!==ratingText)$('runRating').textContent=ratingText;
  if($('objectiveText').textContent!==objective)$('objectiveText').textContent=objective;
  const item=screen==='play'&&!p.dead?world.interaction():null;
  $('prompt').classList.toggle('hidden',!item);if(item)$('prompt').lastElementChild.textContent=item.label;
