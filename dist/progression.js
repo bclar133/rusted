@@ -9,7 +9,8 @@ const levels=Object.freeze([
  {id:5,name:'Clockwork Arboretum',short:'Clockwork Arboretum',image:'assets/arb_background.webp',three:90,two:140,x:564,y:96},
  {id:6,name:'Stormglass Observatory',short:'Stormglass Observatory',image:'assets/obs_backplate.webp',three:65,two:100,x:564,y:239},
  {id:7,name:'Magnetic Cathedral',short:'Magnetic Cathedral',image:'assets/mag_background.webp',three:70,two:105,x:439,y:255},
- ...[8,9,10].map((id,i)=>({id,name:`Region ${id}`,short:'Uncharted',image:null,three:null,two:null,x:314-i*125,y:i%2?255:239}))
+ {id:8,name:'Stonewake Quarry',short:'Stonewake Quarry',image:'assets/sw_background.webp',three:70,two:105,x:314,y:239},
+ ...[9,10].map((id,i)=>({id,name:`Region ${id}`,short:'Uncharted',image:null,three:null,two:null,x:189-i*125,y:i%2?239:255}))
 ].map(Object.freeze));
 function number(n,fallback=0){return Number.isFinite(n)&&n>=0?n:fallback;}
 function clean(run){return run.ratingVersion===1&&run.ratingEligible!==false&&number(run.damageTaken)===0&&number(run.deaths)===0;}

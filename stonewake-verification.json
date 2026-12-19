@@ -1,0 +1,23 @@
+{
+  "checks_passed": [
+    "Region eight has thirteen boulder platforms, eighteen existing enemies, three checkpoints and a summit sanctuary",
+    "Landing arms a rock once; passing below and jumping through do not arm it",
+    "Later platforms allow 0.50 seconds; the introduction gives a longer 0.64-second warning and fall",
+    "Moving departures clear each rockfall at 60 and 120 Hz, including delayed jumps",
+    "Introductory rockfall allows a stationary learner a quarter-second response",
+    "A boulder crushes a waiting player even with a shield; invulnerability never makes it harmless",
+    "A destroyed platform stays destroyed and cannot support or carry a player until checkpoint restart",
+    "Boulder collision follows the actual falling silhouette; safe neighbouring ledges are unharmed",
+    "The first missed jump lands on a safe catch and can return to the entrance",
+    "Stone stair risers match the approved art and can be walked without repeated jumps",
+    "Two rare shield blooms require a high optional detour and do not block a clean route",
+    "Seeds restore the quarry; the goat then grants passage with one stamp and a hinged gate",
+    "The keeper and gate cannot bypass the three seeds or the restored quarry",
+    "Continue preserves restoration, goat access, seeds and rating history; replay begins fresh",
+    "The existing enemy types react to stomps, defeat and stop inflicting contact damage",
+    "Cairnkeeper idle and stamp poses change while all atlas cells retain the same foot pivot",
+    "Complete geometry routes clear all thirteen boulders and all checkpoints at 60 and 120 Hz",
+    "Controller traversal with every enemy active and both blooms unavailable completes cleanly within three-star time"
+  ],
+  "scope": "All-enemy, no-shield clean controller completion at the production fixed 120 Hz step; geometry/controller and delayed rock departures also tested at 60 Hz. Rendering and browser presentation checked separately."
+}

@@ -2,7 +2,7 @@
 
 An illustrated 2D platformer about a small maintenance robot restoring an abandoned city reclaimed by nature.
 
-Six playable regions are included: **The Waking Yard**, **Rootworks**, **The Flooded Exchange**, **Sky Gardens**, **Clockwork Arboretum**, and **Stormglass Observatory**. The campaign is planned for ten regions; regions 7–10 are not implemented yet.
+Eight playable regions are included: **The Waking Yard**, **Rootworks**, **The Flooded Exchange**, **Sky Gardens**, **Clockwork Arboretum**, **Stormglass Observatory**, **Magnetic Cathedral**, and **Stonewake Quarry**. The campaign is planned for ten regions; regions 9–10 are not implemented yet.
 
 ## Play locally
 
@@ -36,11 +36,13 @@ node test-arboretum.cjs
 node test-yard-fx.cjs
 node test-rootworks-fx.cjs
 node test-stormglass.cjs
+node test-magnetic.cjs
+node test-stonewake.cjs
 node test-progression.cjs
 node test-loading.cjs
 ```
 
-These 101 checks cover movement, collisions, level traversal, bridge rotation, checkpoints, pumps, enemies, asset references and changing water animation frames.
+These 136 checks cover movement, collisions, level traversal, bridge rotation, checkpoints, pumps, enemies, asset references and changing water animation frames.
 
 ## Project layout
 
@@ -65,3 +67,7 @@ The Waking Yard turbine rotates inside a fixed housing, and hanging foliage bend
 Stormglass Observatory introduces short precision jumps on glass panels that fall 0.4 seconds after contact, sixteen enemies, two high shield detours and the tilting Watching Eye telescope. See `STORMGLASS.md` for behaviour and validation scope.
 
 The main menu has a ten-region snaking progression map. Each completion earns 1–3 stars for time, damage and deaths; best stars persist across replays. Targets appear on the selected map node and the active run clock. See `PROGRESSION.md` for initial targets, save migration and rating rules.
+
+Magnetic Cathedral adds four spring launches, independent background cage lifts, eighteen existing enemies and a powered freight lift. See `MAGNETIC_CATHEDRAL.md`.
+
+Stonewake Quarry adds thirteen contact-triggered boulder platforms, animated Colossus machinery, eighteen enemies and the Cairnkeeper opening the gate above the final stone stairs. See `STONEWAKE_QUARRY.md`.
