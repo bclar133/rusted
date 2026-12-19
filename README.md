@@ -42,7 +42,7 @@ node test-progression.cjs
 node test-loading.cjs
 ```
 
-These 136 checks cover movement, collisions, level traversal, bridge rotation, checkpoints, pumps, enemies, asset references and changing water animation frames.
+These 138 checks cover movement, collisions, level traversal, bridge rotation, checkpoints, pumps, enemies, asset references and changing water animation frames.
 
 ## Project layout
 

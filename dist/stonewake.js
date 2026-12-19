@@ -6,6 +6,7 @@ const terrain=[['entry',0,540,560],['primer',780,650,540],['firstCliff',1530,600
 terrain.push({id:'introCatch',x:540,width:240,top_y:665,collision:'safe_catch'},
  ...[['memoryA',1710,140,340],['shieldA',3650,130,360],['heavyBypass',4530,180,280],['shieldB',7370,130,280],['heavyBypass2',9160,160,360],['memoryB',9330,140,360]].map(([id,x,width,top_y])=>({id,x,width,top_y,collision:'optional_one_way'})));
 const stairs=[{id:'approachStep',x:9860,width:80,top_y:520,collision:'solid',stair:true},...[[50,95,477],[145,69,446],[214,88,416],[302,82,391],[384,71,365],[455,101,342],[556,43,320],[599,36,299],[635,105,281]].map(([x,width,y],i)=>({id:'stair'+i,x:9890+x,width,top_y:y,collision:'solid',stair:true}))];terrain.push(...stairs);
+terrain.push({id:'gateLanding',x:11110,width:316,top_y:261,collision:'solid',stair:true});
 const rocks=[['rockIntro',600,110,550],...[ [2780,105,510],[2955,95,490],[3130,90,510],[3305,95,490],[5520,85,500],[5680,85,475],[5840,85,455],[6000,85,475],[6160,85,500],[8290,85,500],[8450,85,480],[8610,85,500]].map(([x,width,y],i)=>['rock'+i,x,width,y])].map(([id,x,width,top_y])=>({id,x,width,top_y,collision:'one_way',warning:id==='rockIntro'?.4:.26}));
 const entities=[{type:'seed',x:1310,y:540,label:'1'},{type:'seed',x:6490,y:520,label:'2'},{type:'seed',x:8870,y:520,label:'3'},
  {type:'checkpoint',x:2400,y:520,label:'CP1'},{type:'checkpoint',x:5100,y:520,label:'CP2'},{type:'checkpoint',x:7960,y:520,label:'CP3'},
@@ -62,7 +63,7 @@ class QuarryWorld extends root.MossWorld{
   if(!p.dead)for(const b of entities.filter(e=>e.type==='bloom'))if(!(this.bloomCooldown[b.label]>0)&&p.grounded&&Math.abs(p.x-b.x)<38&&Math.abs(p.y-b.y)<18){this.shieldTime=6;this.bloomCooldown[b.label]=14;this.emit('shieldBloom');this.emit('save');}
   // Shallow stone risers can be walked naturally. Ordinary ledges still require a jump.
   if(!p.dead&&p.grounded&&input.right&&!input.left&&!input.jumpPressed){const nextX=p.x+Math.max(0,p.vx)*dt+p.w/2;
-   const step=[...stairs,terrain.find(s=>s.id==='summit')].find(s=>s.top_y<p.y&&p.y-s.top_y<=44&&nextX>=s.x&&p.x-p.w/2<s.x+s.width);
+   const step=[...stairs,terrain.find(s=>s.id==='summit'),terrain.find(s=>s.id==='gateLanding')].find(s=>s.top_y<p.y&&p.y-s.top_y<=44&&nextX>=s.x&&p.x-p.w/2<s.x+s.width);
    if(step){p.x=Math.max(p.x,step.x-p.w/2+1);p.y=step.top_y;p.vy=0;p.on=step.id;}}
   super.step(input,dt);if(p.dead||this.completed)return;
   if(p.grounded){const r=this.rockfalls.find(r=>r.id===p.on);if(r?.state==='ready'){r.state='warning';r.timer=0;this.emit('rockWarning',{x:r.x+r.width/2,y:r.top_y});}}

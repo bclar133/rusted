@@ -6,11 +6,13 @@ function keeperPose(time,gateOn,keeperTime){
  if(gateOn&&keeperTime<1.2){if(keeperTime<.22)return 2;if(keeperTime<.42)return 4;if(keeperTime<.65)return 5;if(keeperTime<.82)return 6;return 7;}
  const phase=time%5;return phase>.7&&phase<.86?1:phase>2.6&&phase<3?2:phase>3&&phase<3.4?3:0;
 }
+function rotorPose(time,reduced=false){return Math.floor((time*(reduced?.35:1)%8)/8*96)%96;}
 function colossus(ctx,images,time,reduced,powered){
  const im=images.sw_background;if(!im)return;ctx.drawImage(im,0,0,1536,512);
- const t=time*(reduced?.35:1),phase=(t*4)%16,i=Math.floor(phase),j=(i+1)%16,drill=images.sw_drill;
- if(drill){ctx.save();ctx.translate(1080,211);ctx.rotate(Math.PI/10);ctx.drawImage(drill,i%4*384,Math.floor(i/4)*256,384,256,-87,-125,384,256);ctx.globalAlpha=phase-i;ctx.drawImage(drill,j%4*384,Math.floor(j/4)*256,384,256,-87,-125,384,256);ctx.restore();}
- if(images.sw_flywheel){ctx.save();ctx.translate(1080,211);ctx.rotate(Math.PI/10);ctx.scale(.35,1);ctx.rotate(-t*.42);ctx.drawImage(images.sw_flywheel,-76,-76,152,152);ctx.restore();}
+ const t=time*(reduced?.35:1),rotor=images.sw_rotor,i=rotorPose(time,reduced);
+ // Both the auger and its cog were rendered together from one rigid axle/camera.
+ // No image-plane rotation, changing scale or blending between generated shapes.
+ if(rotor)ctx.drawImage(rotor,i%8*384,Math.floor(i/8)*256,384,256,1080-107.18391037,211-100.4416256,384,256);
  const glow=ctx.createRadialGradient(875,295,8,875,295,92);glow.addColorStop(0,`rgba(247,188,84,${(powered?.16:.07)+Math.sin(t*1.2)*.025})`);glow.addColorStop(1,'rgba(247,188,84,0)');ctx.fillStyle=glow;ctx.fillRect(770,190,210,210);
  ctx.fillStyle='#e1d8bc30';for(let n=0;n<(reduced?6:18);n++){const age=(t+n*.27)%3,x=855+Math.sin(n*2.9)*25+age*10,y=342-age*25;ctx.globalAlpha=.3*(1-age/3);ctx.beginPath();ctx.ellipse(x,y,5+age*4,2+age*2,0,0,Math.PI*2);ctx.fill();}ctx.globalAlpha=1;
 }
@@ -28,18 +30,18 @@ function boulder(ctx,s,r,images,reduced){const x=r.x-s.camera,im=images.sw_platf
  if(r.state==='smashed'&&r.impactAge<.8&&!reduced){ctx.save();const age=r.impactAge;ctx.fillStyle='#c4b18a';ctx.globalAlpha=.18*(1-age/.8);for(let i=0;i<10;i++){ctx.beginPath();ctx.ellipse(x+r.width/2+Math.sin(i*2.7)*age*170,r.top_y-Math.abs(Math.cos(i))*age*85+age*age*180,5+age*18,3+age*9,0,0,Math.PI*2);ctx.fill();}ctx.restore();}
 }
 function sanctuary(ctx,s,images,W){const left=9890-s.camera;if(left>W+100)return;
- if(!summitLayer&&images.sw_summit){
+ if(!summitLayer&&images.sw_sanctuary){
   summitLayer=document.createElement('canvas');summitLayer.width=1536;summitLayer.height=720;const c=summitLayer.getContext('2d');
   // Continue the illustrated rock mass below the camera-facing stair plate.
-  c.drawImage(images.sw_summit,800,400,736,112,0,480,1536,240);
-  const front=document.createElement('canvas');front.width=1536;front.height=512;const f=front.getContext('2d');f.drawImage(images.sw_summit,0,0);f.globalCompositeOperation='destination-in';const lower=f.createLinearGradient(0,480,0,512);lower.addColorStop(0,'#fff');lower.addColorStop(1,'#ffffff00');f.fillStyle=lower;f.fillRect(0,0,1536,512);c.drawImage(front,0,0);
+  c.drawImage(images.sw_sanctuary,800,400,736,112,0,480,1536,240);
+  const front=document.createElement('canvas');front.width=1536;front.height=512;const f=front.getContext('2d');f.drawImage(images.sw_sanctuary,0,0);f.globalCompositeOperation='destination-in';const lower=f.createLinearGradient(0,480,0,512);lower.addColorStop(0,'#fff');lower.addColorStop(1,'#ffffff00');f.fillStyle=lower;f.fillRect(0,0,1536,512);c.drawImage(front,0,0);
   const shade=c.createLinearGradient(0,480,0,720);shade.addColorStop(0,'#17333200');shade.addColorStop(1,'#17333255');c.fillStyle=shade;c.fillRect(0,480,1536,240);
   c.globalCompositeOperation='destination-in';const g=c.createLinearGradient(0,0,45,0);g.addColorStop(0,'#ffffff00');g.addColorStop(1,'#fff');c.fillStyle=g;c.fillRect(0,0,1536,720);
  }
  if(summitLayer)ctx.drawImage(summitLayer,left,0);
- const leaf=images.sw_gate_leaf,opening=s.gateOpening||0;if(leaf){const narrow=Math.max(5,91*Math.cos(opening*Math.PI*.48)),lx=11150-s.camera,rx=11332-s.camera;
-  ctx.save();ctx.beginPath();ctx.moveTo(lx,280);ctx.lineTo(lx,178);ctx.quadraticCurveTo(lx,98,(lx+rx)/2,98);ctx.quadraticCurveTo(rx,98,rx,178);ctx.lineTo(rx,280);ctx.closePath();ctx.clip();
-  ctx.drawImage(leaf,lx,114,narrow,166);ctx.translate(rx,0);ctx.scale(-1,1);ctx.drawImage(leaf,0,114,narrow,166);ctx.restore();}
+ const leaf=images.sw_gate_leaf,opening=s.gateOpening||0;if(leaf){const narrow=Math.max(4,75*Math.cos(opening*Math.PI*.48)),lx=11131-s.camera,rx=11281-s.camera;
+  ctx.save();ctx.beginPath();ctx.moveTo(lx,261);ctx.lineTo(lx,166);ctx.quadraticCurveTo(lx,88,(lx+rx)/2,88);ctx.quadraticCurveTo(rx,88,rx,166);ctx.lineTo(rx,261);ctx.closePath();ctx.clip();
+  ctx.drawImage(leaf,lx,88,narrow,173);ctx.translate(rx,0);ctx.scale(-1,1);ctx.drawImage(leaf,0,88,narrow,173);ctx.restore();}
  const goat=images.sw_goat;if(goat){const i=keeperPose(s.time,s.gateOn,s.keeperTime),scale=.34;ctx.drawImage(goat,i%4*384,Math.floor(i/4)*512,384,512,11000-s.camera-260*scale,276-455*scale,384*scale,512*scale);}
 }
 function environment(ctx,s,images,art,W,reduced){
@@ -53,5 +55,5 @@ function environment(ctx,s,images,art,W,reduced){
  sanctuary(ctx,s,images,W);
  if(!reduced){ctx.fillStyle='#eadcc070';for(let i=0;i<15;i++){const xx=((i*179+s.time*7-s.camera*.16)%(W+40)+W+40)%(W+40);ctx.beginPath();ctx.arc(xx,110+(i*71+s.time*3)%540,1,0,Math.PI*2);ctx.fill();}}
 }
-root.RustedQuarryFX={environment,colossus,keeperPose,boulder,sanctuary,rockDeck};
+root.RustedQuarryFX={environment,colossus,rotorPose,keeperPose,boulder,sanctuary,rockDeck};
 })(typeof window!=='undefined'?window:globalThis);

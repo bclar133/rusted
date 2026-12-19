@@ -21,7 +21,7 @@ Clean means no actual energy damage and no deaths anywhere in the run. Shield-ab
 
 Best ratings and best times live separately from checkpoint snapshots under `rusted-progression-v1`. Replaying a level cannot erase its highest stars or fastest time. Legacy completed saves get one star because old damage data is unknown. Previously reached/unlocked chapters retain access to themselves and earlier regions, avoiding relocking old progress; subsequent completions unlock the next region normally. Source targets and rating rules are centralized in `dist/progression.js`.
 
-`node test-progression.cjs` adds 16 checks for rating tiers and boundaries, best-score retention, legacy migration, access, actual damage acceptance, shield/fall distinctions, checkpoint and Continue persistence, clock behaviour and a complete controller-driven rated run. All 136 checks across the project pass. Live menu presentation and input checks accompany release.
+`node test-progression.cjs` adds 16 checks for rating tiers and boundaries, best-score retention, legacy migration, access, actual damage acceptance, shield/fall distinctions, checkpoint and Continue persistence, clock behaviour and a complete controller-driven rated run. All 138 checks across the project pass. Live menu presentation and input checks accompany release.
 
 Artwork loading uses at most eight parallel requests, with one retry for a failed image. Two additional loader tests cover temporary and persistent failures.
 

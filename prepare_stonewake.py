@@ -17,3 +17,8 @@ for n in ['background','summit','platform','boulder','gate_leaf','flywheel','goa
 d['stonewake']={'platformDeck':39,'goatPivot':[260,455],'goatCell':[384,512],'drillCell':[384,256]}
 p.write_text('window.MOSS_ASSETS='+json.dumps(d,separators=(',',':'))+';\nwindow.MOSS_LEVEL='+b)
 print('Packed approved quarry, goat, drill, gate, boulders and stone textures.')
+
+# Preserve the later foreground/rigid-rotor corrections when repacking older preview inputs.
+if (S/'rotor.webp').exists() and (S/'sanctuary.webp').exists():
+ import subprocess,sys
+ subprocess.run([sys.executable,str(R/'prepare_stonewake_fixes.py')],check=True)
