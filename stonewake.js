@@ -21,7 +21,7 @@ const plan={title:'Rusted — Stonewake Quarry',chapter:8,world:{width:11426,hei
  enemy('swF3','fox',6700,520,6650,6750),enemy('swC5','crawler',6940,520,6900,6980),enemy('swD3','drone',7330,245,7270,7370),enemy('swC6','crawler',7510,440,7470,7560),
  enemy('swF4','fox',8100,520,8060,8140),enemy('swC7','crawler',9120,520,9060,9170),enemy('swH2','hauler',9300,520,9260,9350,3),enemy('swF5','fox',9440,520,9400,9450),enemy('swD4','drone',9680,365,9640,9720)]};
 class QuarryWorld extends root.MossWorld{
- constructor(saved=null){super(plan,saved);this.quarryOn=!!saved?.quarryOn;this.gateOn=!!saved?.gateOn;this.keeperTime=this.gateOn?3:0;this.gateOpening=this.gateOn?1:0;this.shieldTime=clamp(saved?.shieldTime||0,0,6);this.bloomCooldown={...(saved?.bloomCooldown||{})};this.projectiles=[];this.resetRocks();}
+ constructor(saved=null){super(plan,saved);this.quarryOn=!!(saved?.quarryOn||saved?.gateOn);this.keeperReveal=this.quarryOn?1.2:0;this.gateOn=!!saved?.gateOn;this.keeperTime=this.gateOn?3:0;this.gateOpening=this.gateOn?1:0;this.shieldTime=clamp(saved?.shieldTime||0,0,6);this.bloomCooldown={...(saved?.bloomCooldown||{})};this.projectiles=[];this.resetRocks();}
  resetEnemies(){this.enemies=plan.enemies.map(e=>({...e,facing:-1,state:'patrol',timer:0,animTime:0,cooldown:1.8,defeatTime:0,dead:false,attackX:e.x,attackY:e.y}));}
  resetRocks(){this.rockfalls=rocks.map(r=>({...r,state:'ready',timer:0,impactAge:0,shieldBlocked:false}));}
  spawn(announce=true){super.spawn(announce);this.resetRocks();this.projectiles=[];this.shieldTime=0;this.bloomCooldown={};}
@@ -39,19 +39,19 @@ class QuarryWorld extends root.MossWorld{
  updateEnemy(e,dt,foot){if(e.kind==='crawler'||e.kind==='drone')return super.updateEnemy(e,dt,foot);if(e.kind==='hauler')return root.RootWorld.prototype.updateEnemy.call(this,e,dt,foot);return root.SkyWorld.prototype.updateEnemy.call(this,e,dt,foot);}
  interaction(){const p=this.player;for(const e of entities){if(Math.abs(p.x-e.x)>(e.type==='keeper'?96:72)||Math.abs(p.y-e.y)>80)continue;
   if(e.type==='cache'&&!this.caches.has(e.label))return {type:'cache',id:e.label,label:'Recover a quarry memory'};
-  if(e.type==='quarryControl'&&!this.quarryOn)return {type:e.type,label:this.seeds.size===3?'Restore the quarry machinery':`Quarry power · ${this.seeds.size}/3 seeds`};
-  if(e.type==='keeper')return {type:'keeper',label:this.gateOn?'The Cairnkeeper has opened the passage':'Speak to the Cairnkeeper'};
+  if(e.type==='quarryControl'&&!this.quarryOn)return {type:e.type,label:this.seeds.size===3?'Light the beacon · reveal the Cairnkeeper':`Keeper beacon · ${this.seeds.size}/3 seeds`};
+  if(e.type==='keeper'&&this.quarryOn)return {type:'keeper',label:this.gateOn?'The Cairnkeeper has opened the passage':'Speak to the Cairnkeeper'};
   if(e.type==='exit')return {type:'exit',label:'Enter the mountain passage'};
  }return null;}
  interact(){const i=this.interaction();if(!i)return;
   if(i.type==='cache'){this.caches.add(i.id);this.player.interact=.4;this.emit('cache',{id:i.id});this.emit('save');}
-  if(i.type==='quarryControl'){if(this.seeds.size<3){this.emit('notice',{text:'Three power seeds are needed to steady the old quarry machinery.'});return;}this.quarryOn=true;this.powered=true;this.emit('quarryRestore');this.emit('save');}
+  if(i.type==='quarryControl'){if(this.seeds.size<3){this.emit('notice',{text:'Three power seeds are needed to light the keeper beacon.'});return;}this.quarryOn=true;this.keeperReveal=0;this.powered=true;this.emit('quarryRestore');this.emit('save');}
   if(i.type==='keeper'){
    if(!this.quarryOn){this.emit('notice',{text:'“Patient feet, little machine. Restore the quarry at the control below, then return to me.”'});return;}
    if(this.gateOn){this.emit('notice',{text:'“The mountain has heard you. Your path lies through the gate.”'});return;}
    this.gateOn=true;this.keeperTime=0;this.player.interact=.5;this.emit('keeperBlessing');this.emit('save');
   }
-  if(i.type==='exit'){if(!this.gateOn){this.emit('notice',{text:'Speak to the Cairnkeeper at the top of the stairs first.'});return;}if(this.gateOpening<1){this.emit('notice',{text:'The ancient gate is opening. Give it a moment.'});return;}this.completed=true;this.emit('complete');this.emit('save');}
+  if(i.type==='exit'){if(!this.gateOn){this.emit('notice',{text:this.quarryOn?'Speak to the Cairnkeeper at the top of the stairs first.':'Light the beacon below the stairs to reveal the Cairnkeeper.'});return;}if(this.gateOpening<1){this.emit('notice',{text:'The ancient gate is opening. Give it a moment.'});return;}this.completed=true;this.emit('complete');this.emit('save');}
  }
  boulderPose(r){const size=94,cx=r.x+r.width/2;let y=-110;
   if(r.state==='falling'){const t=clamp(r.timer/.24,0,1);y=-110+(r.top_y-size+110)*t*t;}
@@ -61,6 +61,7 @@ class QuarryWorld extends root.MossWorld{
   const drift=(y-(r.top_y-size))*Math.tan(12*Math.PI/180);
   return {x:cx-size/2+drift,y,size};}
  step(input={},dt=1/120){dt=clamp(dt,0,1/30);if(this.completed)return;
+  if(this.quarryOn)this.keeperReveal=Math.min(1.2,this.keeperReveal+dt);
   const p=this.player;this.shieldTime=Math.max(0,this.shieldTime-dt);for(const id in this.bloomCooldown)this.bloomCooldown[id]=Math.max(0,this.bloomCooldown[id]-dt);
   if(this.gateOn){const old=this.keeperTime;this.keeperTime+=dt;this.gateOpening=clamp((this.keeperTime-.65)/1.1,0,1);if(old<.65&&this.keeperTime>=.65)this.emit('keeperStamp');}
   if(!p.dead)for(const b of entities.filter(e=>e.type==='bloom'))if(!(this.bloomCooldown[b.label]>0)&&p.grounded&&Math.abs(p.x-b.x)<38&&Math.abs(p.y-b.y)<18){this.shieldTime=6;this.bloomCooldown[b.label]=14;this.emit('shieldBloom');this.emit('save');}
