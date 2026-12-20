@@ -20,18 +20,20 @@ const box={window:{}};vm.runInNewContext(fs.readFileSync('dist/stonewake-fx.js',
 test('Cairnkeeper idle and stamp poses change while all atlas cells retain the same foot pivot',()=>{assert.notEqual(fx.keeperPose(.75,false,0),fx.keeperPose(0,false,0));assert.equal(fx.keeperPose(0,true,.3),4);assert.equal(fx.keeperPose(0,true,.55),5);assert.equal(fx.keeperPose(0,true,.7),6);assert.equal(fx.keeperPose(0,true,2),0);});
 test('Complete geometry routes clear all thirteen boulders and all checkpoints at 60 and 120 Hz',()=>{for(const dt of [1/60,1/120]){const w=new QuarryWorld();w.enemies=[];traverse(w,false,dt);assert(w.completed);assert.equal(w.deaths,0);assert.equal(w.checkpoint,3);assert.equal(w.seeds.size,3);assert.equal(w.events.filter(e=>e.type==='rockImpact').length,13);assert.equal(w.events.filter(e=>e.type==='shieldBloom').length,0);}});
 test('Controller traversal with every enemy active and both blooms unavailable completes cleanly within three-star time',()=>{const w=new QuarryWorld();w.bloomCooldown={SW_BLOOM1:9999,SW_BLOOM2:9999};traverse(w,true);assert(w.completed,JSON.stringify(w.player));assert.equal(w.deaths,0);assert.equal(w.damageTaken,0);assert.equal(w.checkpoint,3);assert.equal(w.seeds.size,3);assert.equal(w.events.filter(e=>e.type==='rockImpact').length,13);assert.equal(w.events.filter(e=>e.type==='shieldBloom').length,0);assert.equal(P.rate(8,w.snapshot()),3);});
-test('The drill and cog use one fixed-perspective rotor draw with invariant placement and no crossfade',()=>{
- const calls=[];const context=new Proxy({createRadialGradient:()=>({addColorStop(){}})},{get:(o,k)=>k in o?o[k]:(...a)=>calls.push([k,...a])});
+test('Furnace flames and smoke animate deterministically behind clipped openings with no drill or cog',()=>{
+ const calls=[];const context=new Proxy({createLinearGradient:()=>({addColorStop(){}}),createRadialGradient:()=>({addColorStop(){}})},{get:(o,k)=>k in o?o[k]:(...a)=>calls.push([k,...a])});
  const images={sw_background:{id:'background'},sw_rotor:{id:'rotor'},sw_drill:{id:'old-drill'},sw_flywheel:{id:'old-cog'}};
- fx.colossus(context,images,0,false,false);const a=calls.splice(0);fx.colossus(context,images,2,false,false);const b=calls.splice(0);
- const rotor=list=>list.filter(c=>c[0]==='drawImage'&&c[1]?.id==='rotor');assert.equal(rotor(a).length,1);assert.equal(rotor(b).length,1);assert.deepEqual(rotor(a)[0].slice(6),rotor(b)[0].slice(6));assert.notDeepEqual(rotor(a)[0].slice(2,6),rotor(b)[0].slice(2,6));
- assert(![...a,...b].some(c=>['rotate','scale','transform'].includes(c[0])));assert(![...a,...b].some(c=>c[1]?.id==='old-cog'||c[1]?.id==='old-drill'));assert.equal(fx.rotorPose(0),fx.rotorPose(8));assert.equal(fx.rotorPose(2),fx.rotorPose(2));
+ const frame=(t,reduced=false)=>{fx.colossus(context,images,t,reduced,false);return calls.splice(0);};
+ const a=frame(0),b=frame(2);assert.notDeepEqual(a,b);assert.deepEqual(b,frame(2));assert.notDeepEqual(b,frame(2,true));
+ assert(a.filter(c=>c[0]==='clip').length>=4);assert(a.some(c=>c[0]==='bezierCurveTo'));assert(a.filter(c=>c[0]==='fillRect').length>=27);
+ assert(![...a,...b].some(c=>['rotor','old-drill','old-cog'].includes(c[1]?.id)));
+ const assetBox={window:{}};vm.runInNewContext(fs.readFileSync('dist/assets/manifest.js','utf8'),assetBox);assert(!assetBox.window.MOSS_ASSETS.images.sw_rotor);assert(!assetBox.window.MOSS_ASSETS.images.sw_drill);
 });
 test('The same quarry backdrop remains behind the staircase and gate; only transparent foreground is composited',()=>{
  const calls=[];const context=()=>new Proxy({createLinearGradient:()=>({addColorStop(){}}),createRadialGradient:()=>({addColorStop(){}})},{get:(o,k)=>k in o?o[k]:(...a)=>calls.push([k,...a])});
  box.document={createElement:()=>({width:1,height:1,getContext:()=>context()})};
  const images={sw_background:{id:'quarry'},sw_sanctuary:{id:'foreground'},sw_summit:{id:'old-panorama'},sw_rotor:{id:'rotor'}};
  for(const camera of [0,9250,10146])fx.environment(context(),{camera,time:1,quarryOn:false,terrain:[],rockfalls:[]},images,{},1280,false);
- const draws=calls.filter(c=>c[0]==='drawImage');assert.equal(draws.filter(c=>c[1]?.id==='quarry').length,3);assert(draws.some(c=>c[1]?.id==='foreground'));assert(!draws.some(c=>c[1]?.id==='old-panorama'));
+ const draws=calls.filter(c=>c[0]==='drawImage');assert.equal(draws.filter(c=>c[1]?.id==='quarry').length,6);assert(draws.some(c=>c[1]?.id==='foreground'));assert(!draws.some(c=>c[1]?.id==='old-panorama'));
 });
 fs.writeFileSync('stonewake-verification.json',JSON.stringify({checks_passed:checks,scope:'All-enemy, no-shield clean controller completion at the production fixed 120 Hz step; geometry/controller and delayed rock departures also tested at 60 Hz. Rendering and browser presentation checked separately.'},null,2));

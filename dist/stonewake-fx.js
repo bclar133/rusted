@@ -6,15 +6,50 @@ function keeperPose(time,gateOn,keeperTime){
  if(gateOn&&keeperTime<1.2){if(keeperTime<.22)return 2;if(keeperTime<.42)return 4;if(keeperTime<.65)return 5;if(keeperTime<.82)return 6;return 7;}
  const phase=time%5;return phase>.7&&phase<.86?1:phase>2.6&&phase<3?2:phase>3&&phase<3.4?3:0;
 }
-function rotorPose(time,reduced=false){return Math.floor((time*(reduced?.35:1)%8)/8*96)%96;}
+// Sources are traced in the original painting's 1536 x 512 coordinate space.
+// The grille is restored above its fire, so the metal never burns or vanishes.
+function flame(ctx,x,y,width,height,time,seed){
+ const sway=Math.sin(time*3.9+seed)*width*.13;
+ const h=height*(.83+.12*Math.sin(time*6.1+seed)+.05*Math.sin(time*11.3+seed*2));
+ const g=ctx.createLinearGradient(x,y,x,y-h);g.addColorStop(0,'#fff3ac');g.addColorStop(.24,'#ffd75c');g.addColorStop(.58,'#f78c27cc');g.addColorStop(1,'#db562000');ctx.fillStyle=g;
+ ctx.beginPath();ctx.moveTo(x-width*.52,y+3);
+ ctx.bezierCurveTo(x-width*.78,y-h*.27,x+width*.25,y-h*.44,x+sway-width*.15,y-h);
+ ctx.bezierCurveTo(x+width*.7+sway,y-h*.67,x+width*.17,y-h*.36,x+width*.57,y+3);ctx.closePath();ctx.fill();
+ const core=ctx.createLinearGradient(x,y,x,y-h*.62);core.addColorStop(0,'#fff8ceef');core.addColorStop(1,'#ffce4200');ctx.fillStyle=core;
+ ctx.beginPath();ctx.moveTo(x-width*.23,y);ctx.quadraticCurveTo(x-width*.19,y-h*.28,x+sway*.6,y-h*.66);ctx.quadraticCurveTo(x+width*.3,y-h*.2,x+width*.23,y);ctx.fill();
+}
+function aperture(ctx,points){ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(...p):ctx.moveTo(...p));ctx.closePath();ctx.clip();}
 function colossus(ctx,images,time,reduced,powered){
  const im=images.sw_background;if(!im)return;ctx.drawImage(im,0,0,1536,512);
- const t=time*(reduced?.35:1),rotor=images.sw_rotor,i=rotorPose(time,reduced);
- // Both the auger and its cog were rendered together from one rigid axle/camera.
- // No image-plane rotation, changing scale or blending between generated shapes.
- if(rotor)ctx.drawImage(rotor,i%8*384,Math.floor(i/8)*256,384,256,1080-107.18391037,211-100.4416256,384,256);
- const glow=ctx.createRadialGradient(875,295,8,875,295,92);glow.addColorStop(0,`rgba(247,188,84,${(powered?.16:.07)+Math.sin(t*1.2)*.025})`);glow.addColorStop(1,'rgba(247,188,84,0)');ctx.fillStyle=glow;ctx.fillRect(770,190,210,210);
- ctx.fillStyle='#e1d8bc30';for(let n=0;n<(reduced?6:18);n++){const age=(t+n*.27)%3,x=855+Math.sin(n*2.9)*25+age*10,y=342-age*25;ctx.globalAlpha=.3*(1-age/3);ctx.beginPath();ctx.ellipse(x,y,5+age*4,2+age*2,0,0,Math.PI*2);ctx.fill();}ctx.globalAlpha=1;
+ const t=time*(reduced?.32:1);
+ ctx.save();
+ // Furnace behind the chest grille. Warm light stays within its steel opening.
+ ctx.save();aperture(ctx,[[838,207],[918,201],[957,263],[870,276]]);
+ for(let i=0;i<13;i++)flame(ctx,866+i*6.6,277,12,48+(i%4)*9,t+i*.09,i*2.7);
+ ctx.restore();
+ // Repaint only the solid slats: the moving flames remain visibly behind them.
+ ctx.save();ctx.beginPath();
+ const bars=[[[844,208],[851,207],[878,274],[871,276]],[[861,205],[869,204],[895,271],[887,273]],[[881,203],[888,202],[912,269],[905,270]],[[900,202],[908,201],[931,266],[923,268]],[[919,204],[927,208],[948,263],[940,265]]];
+ for(const points of bars){ctx.moveTo(...points[0]);for(const p of points.slice(1))ctx.lineTo(...p);ctx.closePath();}ctx.clip();ctx.drawImage(im,0,0,1536,512);ctx.restore();
+ // A small fire is recessed into the empty arm bearing, with its rim untouched.
+ ctx.save();ctx.beginPath();ctx.ellipse(1085,218,11,21,.12,0,Math.PI*2);ctx.clip();
+ for(let i=0;i<4;i++)flame(ctx,1078+i*4,237,8,29+i*4,t+i*.2,i+7);ctx.restore();
+ // Fire through the dark mouth opening under the robot's helmet.
+ ctx.save();aperture(ctx,[[724,119],[773,105],[789,115],[739,135]]);
+ for(let i=0;i<7;i++)flame(ctx,734+i*7,137-i*2.4,10,26,t+i*.15,i+13);ctx.restore();
+ // Thin, wind-carried smoke: translucent feathered wisps rather than solid discs.
+ for(const source of [[884,210,1],[1084,205,.6],[754,112,.55]]){
+  const [sx,sy,size]=source;
+  for(let i=0;i<9;i++){
+   const age=((t*.19+i/9)%1+1)%1,spread=(5+age*15)*size;
+   const x=sx+age*23+Math.sin(age*5+i*1.8)*5*size,y=sy-age*87*size;
+   const g=ctx.createRadialGradient(x,y,0,x,y,spread);g.addColorStop(0,`rgba(113,109,96,${Math.sin(age*Math.PI)*.12})`);g.addColorStop(1,'rgba(113,109,96,0)');
+   ctx.fillStyle=g;ctx.fillRect(x-spread,y-spread,spread*2,spread*2);
+  }
+ }
+ // Occasional embers rise from the furnace and fade before reaching the foliage.
+ if(!reduced)for(let i=0;i<7;i++){const age=(t*.37+i*.173)%1;ctx.globalAlpha=Math.sin(age*Math.PI)*.6;ctx.fillStyle='#ffcb70';ctx.beginPath();ctx.arc(872+i*8+Math.sin(age*7+i)*3,254-age*44,.65,0,Math.PI*2);ctx.fill();}
+ ctx.restore();
 }
 function rockDeck(ctx,images,x,y,width){const im=images.sw_platform;if(!im)return;const tile=Math.min(330,width),scale=tile/im.width;
  ctx.save();ctx.beginPath();ctx.rect(x,y-39*scale,width,720);ctx.clip();for(let xx=x;xx<x+width;xx+=tile)ctx.drawImage(im,xx,y-39*scale,tile,im.height*scale);ctx.restore();}
@@ -55,5 +90,5 @@ function environment(ctx,s,images,art,W,reduced){
  sanctuary(ctx,s,images,W);
  if(!reduced){ctx.fillStyle='#eadcc070';for(let i=0;i<15;i++){const xx=((i*179+s.time*7-s.camera*.16)%(W+40)+W+40)%(W+40);ctx.beginPath();ctx.arc(xx,110+(i*71+s.time*3)%540,1,0,Math.PI*2);ctx.fill();}}
 }
-root.RustedQuarryFX={environment,colossus,rotorPose,keeperPose,boulder,sanctuary,rockDeck};
+root.RustedQuarryFX={environment,colossus,keeperPose,boulder,sanctuary,rockDeck};
 })(typeof window!=='undefined'?window:globalThis);

@@ -18,7 +18,7 @@
     "Cairnkeeper idle and stamp poses change while all atlas cells retain the same foot pivot",
     "Complete geometry routes clear all thirteen boulders and all checkpoints at 60 and 120 Hz",
     "Controller traversal with every enemy active and both blooms unavailable completes cleanly within three-star time",
-    "The drill and cog use one fixed-perspective rotor draw with invariant placement and no crossfade",
+    "Furnace flames and smoke animate deterministically behind clipped openings with no drill or cog",
     "The same quarry backdrop remains behind the staircase and gate; only transparent foreground is composited"
   ],
   "scope": "All-enemy, no-shield clean controller completion at the production fixed 120 Hz step; geometry/controller and delayed rock departures also tested at 60 Hz. Rendering and browser presentation checked separately."
