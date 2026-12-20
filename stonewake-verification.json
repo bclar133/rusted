@@ -17,6 +17,7 @@
     "The keeper and gate cannot bypass the three seeds or the restored quarry",
     "Continue preserves restoration, goat access, seeds and rating history; replay begins fresh",
     "The existing enemy types react to stomps, defeat and stop inflicting contact damage",
+    "The keeper is invisible and cannot be spoken to until the three-seed beacon reveals him",
     "Cairnkeeper idle and stamp poses change while all atlas cells retain the same foot pivot",
     "Complete geometry routes clear all thirteen boulders and all checkpoints at 60 and 120 Hz",
     "Controller traversal with every enemy active and both blooms unavailable completes cleanly within three-star time",

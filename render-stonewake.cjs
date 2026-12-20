@@ -12,7 +12,7 @@ require('./dist/core');require('./dist/rootworks');require('./dist/sky');const {
   if(scene==='opening'){Object.assign(world.player,{x:240,y:560,on:'entry',grounded:true,invuln:0});}
   if(scene==='rockfall'){world.camera=2500;world.time=10;Object.assign(world.player,{x:3090,y:355,vy:250,grounded:false,invuln:0});const r=world.rockfalls[2];r.state='falling';r.timer=.19;}
   if(scene==='stair-entry'){world.camera=9250;world.time=40;Object.assign(world.player,{x:9885,y:520,grounded:true,on:'approachStep',invuln:0});}
-  if(scene==='summit'){world.camera=world.plan.world.width-1280;world.time=50;world.quarryOn=true;world.gateOn=true;world.keeperTime=.7;world.gateOpening=.05;Object.assign(world.player,{x:10860,y:276,grounded:true,on:'summit',invuln:0});}
+  if(scene==='summit'){world.camera=world.plan.world.width-1280;world.time=50;world.quarryOn=true;world.keeperReveal=1.2;world.gateOn=true;world.keeperTime=.7;world.gateOpening=.05;Object.assign(world.player,{x:10860,y:276,grounded:true,on:'summit',invuln:0});}
   const context={ctx,A,images,world,W:1280,prefs:{reduced:false},particles:[],now:world.time,window:fxbox.window,clamp:(n,a,b)=>Math.max(a,Math.min(b,n))};
   vm.createContext(context);vm.runInContext(['drawSprite','prop','checkpointArt','memoryArt','rootLamp','drawLivingActors','renderStormglass'].map(fn).join('\n')+'\nrenderStormglass();',context);
   fs.writeFileSync(path.join(output,scene+'.png'),canvas.toBuffer('image/png'));

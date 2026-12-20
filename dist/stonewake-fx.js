@@ -77,7 +77,7 @@ function sanctuary(ctx,s,images,W){const left=9890-s.camera;if(left>W+100)return
  const leaf=images.sw_gate_leaf,opening=s.gateOpening||0;if(leaf){const narrow=Math.max(4,75*Math.cos(opening*Math.PI*.48)),lx=11131-s.camera,rx=11281-s.camera;
   ctx.save();ctx.beginPath();ctx.moveTo(lx,261);ctx.lineTo(lx,166);ctx.quadraticCurveTo(lx,88,(lx+rx)/2,88);ctx.quadraticCurveTo(rx,88,rx,166);ctx.lineTo(rx,261);ctx.closePath();ctx.clip();
   ctx.drawImage(leaf,lx,88,narrow,173);ctx.translate(rx,0);ctx.scale(-1,1);ctx.drawImage(leaf,0,88,narrow,173);ctx.restore();}
- const goat=images.sw_goat;if(goat){const i=keeperPose(s.time,s.gateOn,s.keeperTime),scale=.34;ctx.drawImage(goat,i%4*384,Math.floor(i/4)*512,384,512,11000-s.camera-260*scale,276-455*scale,384*scale,512*scale);}
+ const goat=images.sw_goat;if(goat&&(s.quarryOn||s.gateOn)){ctx.save();const reveal=clamp((s.keeperReveal??1.2)/1.2,0,1);ctx.globalAlpha=reveal*reveal*(3-2*reveal);const i=keeperPose(s.time,s.gateOn,s.keeperTime),scale=.34;ctx.drawImage(goat,i%4*384,Math.floor(i/4)*512,384,512,11000-s.camera-260*scale,276-455*scale,384*scale,512*scale);ctx.restore();}
 }
 function environment(ctx,s,images,art,W,reduced){
  ctx.fillStyle='#78918c';ctx.fillRect(0,0,W,720);
