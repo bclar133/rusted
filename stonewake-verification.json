@@ -8,6 +8,7 @@
     "A boulder crushes a waiting player even with a shield; invulnerability never makes it harmless",
     "A destroyed platform stays destroyed and cannot support or carry a player until checkpoint restart",
     "Boulder collision follows the actual falling silhouette; safe neighbouring ledges are unharmed",
+    "Every boulder approaches from the upper left at 12 degrees and continues without an impact snap",
     "The first missed jump lands on a safe catch and can return to the entrance",
     "Stone stair risers match the approved art and can be walked without repeated jumps",
     "Two rare shield blooms require a high optional detour and do not block a clean route",
