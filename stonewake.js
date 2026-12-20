@@ -56,7 +56,10 @@ class QuarryWorld extends root.MossWorld{
  boulderPose(r){const size=94,cx=r.x+r.width/2;let y=-110;
   if(r.state==='falling'){const t=clamp(r.timer/.24,0,1);y=-110+(r.top_y-size+110)*t*t;}
   else if(r.state==='smashed')y=r.top_y-size+650*r.impactAge+1100*r.impactAge*r.impactAge;
-  return {x:cx-size/2,y,size};}
+  // A fixed 12-degree approach from the upper left, anchored at platform impact.
+  // Rendering and crush detection both use this pose, including the exit below it.
+  const drift=(y-(r.top_y-size))*Math.tan(12*Math.PI/180);
+  return {x:cx-size/2+drift,y,size};}
  step(input={},dt=1/120){dt=clamp(dt,0,1/30);if(this.completed)return;
   const p=this.player;this.shieldTime=Math.max(0,this.shieldTime-dt);for(const id in this.bloomCooldown)this.bloomCooldown[id]=Math.max(0,this.bloomCooldown[id]-dt);
   if(this.gateOn){const old=this.keeperTime;this.keeperTime+=dt;this.gateOpening=clamp((this.keeperTime-.65)/1.1,0,1);if(old<.65&&this.keeperTime>=.65)this.emit('keeperStamp');}
