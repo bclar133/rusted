@@ -6,7 +6,21 @@ test('Landing arms a rock once; passing below and jumping through do not arm it'
 test('Later platforms allow 0.50 seconds; the introduction gives a longer 0.64-second warning and fall',()=>{for(const i of [0,1]){const {w,r}=onRock(i);w.step();assert.equal(r.warning+.24,i===0?.64:.5);const before=Math.round((r.warning+.24)*120)-1;Object.assign(w.player,{x:110,y:560,grounded:true,on:'entry'});steps(w,before);assert.notEqual(r.state,'smashed');w.step();assert.equal(r.state,'smashed');assert(!w.surfaces().some(s=>s.id===r.id));assert.equal(w.events.filter(e=>e.type==='boulderFall').length,1);assert.equal(w.events.filter(e=>e.type==='rockImpact').length,1);}});
 test('Moving departures clear each rockfall at 60 and 120 Hz, including delayed jumps',()=>{for(const dt of [1/60,1/120])for(const i of [0,2,5,9])for(const reaction of [.08,.12]){const {w,r}=onRock(i);w.step({},dt);steps(w,Math.ceil(reaction/dt),{},dt);w.step({right:true,jump:true,jumpPressed:true},dt);steps(w,Math.round(.55/dt),{right:true,jump:true},dt);assert.equal(w.deaths,0,JSON.stringify({dt,i,reaction}));assert(w.player.x>r.x+r.width);}});
 test('Introductory rockfall allows a stationary learner a quarter-second response',()=>{const {w}=onRock(0);w.step();steps(w,29);w.step({right:true,jump:true,jumpPressed:true});steps(w,66,{right:true,jump:true});assert.equal(w.deaths,0);});
-test('A boulder crushes a waiting player even with a shield; invulnerability never makes it harmless',()=>{const {w,r}=onRock();w.shieldTime=6;w.player.invuln=5;steps(w,75);assert(w.deaths>=1);assert(w.events.some(e=>e.type==='shutdown'&&e.reason==='boulder'));assert.equal(r.state,'smashed');});
+test('An unshielded boulder still crushes a waiting player despite ordinary contact invulnerability',()=>{const {w,r}=onRock();w.player.invuln=5;steps(w,75);assert(w.deaths>=1);assert(w.events.some(e=>e.type==='shutdown'&&e.reason==='boulder'));assert.equal(r.state,'smashed');});
+test('A shield absorbs the whole boulder overlap without health loss, damage rating or shutdown',()=>{
+ for(const dt of [1/60,1/120])for(const invuln of [0,5]){
+  const {w,r}=onRock();w.shieldTime=6;w.player.invuln=invuln;
+  // Stop shortly after impact, before falling off the destroyed platform.
+  steps(w,Math.round(.7/dt),{},dt);
+  assert(r.shieldBlocked);assert.equal(r.state,'smashed');assert.equal(w.player.hp,3);assert.equal(w.damageTaken,0);assert.equal(w.deaths,0);assert(!w.player.dead);
+  assert(!w.events.some(e=>e.type==='hurt'||e.type==='shutdown'));
+  assert.equal(w.events.filter(e=>e.type==='shieldBreak').length,invuln?0:1);
+  // Removing ordinary invulnerability must not let this same rock hit again.
+  w.player.invuln=0;const b=w.boulderPose(r);Object.assign(w.player,{x:b.x+b.size/2,y:b.y+b.size/2,vy:0,grounded:false,on:null});w.step({},dt);
+  assert.equal(w.deaths,0);assert.equal(w.damageTaken,0);
+  w.spawn();assert(w.rockfalls.every(r=>!r.shieldBlocked));
+ }
+});
 test('A destroyed platform stays destroyed and cannot support or carry a player until checkpoint restart',()=>{const {w,r}=onRock();w.step();Object.assign(w.player,{x:110,y:560,grounded:true,on:'entry'});steps(w,1000);assert.equal(r.state,'smashed');assert(!w.surfaces().some(s=>s.id===r.id));w.checkpoint=1;w.spawn();assert(w.rockfalls.every(r=>r.state==='ready'));assert.equal(w.player.x,2400);assert.equal(w.player.y,520);});
 test('Boulder collision follows the actual falling silhouette; safe neighbouring ledges are unharmed',()=>{const {w,r}=onRock();w.step();Object.assign(w.player,{x:r.x+r.width+130,y:r.top_y,grounded:true,on:null});steps(w,65);assert.equal(w.deaths,0);assert(w.events.some(e=>e.type==='rockImpact'));const p=w.boulderPose({...r,state:'falling',timer:.24});assert.equal(p.y+p.size,r.top_y);assert.equal(p.x+p.size/2,r.x+r.width/2);});
 test('Every boulder approaches from the upper left at 12 degrees and continues without an impact snap',()=>{

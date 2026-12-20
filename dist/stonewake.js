@@ -23,7 +23,7 @@ const plan={title:'Rusted — Stonewake Quarry',chapter:8,world:{width:11426,hei
 class QuarryWorld extends root.MossWorld{
  constructor(saved=null){super(plan,saved);this.quarryOn=!!saved?.quarryOn;this.gateOn=!!saved?.gateOn;this.keeperTime=this.gateOn?3:0;this.gateOpening=this.gateOn?1:0;this.shieldTime=clamp(saved?.shieldTime||0,0,6);this.bloomCooldown={...(saved?.bloomCooldown||{})};this.projectiles=[];this.resetRocks();}
  resetEnemies(){this.enemies=plan.enemies.map(e=>({...e,facing:-1,state:'patrol',timer:0,animTime:0,cooldown:1.8,defeatTime:0,dead:false,attackX:e.x,attackY:e.y}));}
- resetRocks(){this.rockfalls=rocks.map(r=>({...r,state:'ready',timer:0,impactAge:0}));}
+ resetRocks(){this.rockfalls=rocks.map(r=>({...r,state:'ready',timer:0,impactAge:0,shieldBlocked:false}));}
  spawn(announce=true){super.spawn(announce);this.resetRocks();this.projectiles=[];this.shieldTime=0;this.bloomCooldown={};}
  snapshot(){return {...super.snapshot(),chapter:8,quarryOn:this.quarryOn,gateOn:this.gateOn,shieldTime:this.shieldTime,bloomCooldown:{...this.bloomCooldown}};}
  surfaces(){return [...this.terrain,...(this.rockfalls||[]).filter(r=>r.state!=='smashed')];}
@@ -72,7 +72,14 @@ class QuarryWorld extends root.MossWorld{
   if(p.grounded){const r=this.rockfalls.find(r=>r.id===p.on);if(r?.state==='ready'){r.state='warning';r.timer=0;this.emit('rockWarning',{x:r.x+r.width/2,y:r.top_y});}}
   // Use the rendered boulder's inset silhouette, not a whole-column damage volume.
   for(const r of this.rockfalls){if(r.state!=='falling'&&!(r.state==='smashed'&&r.impactAge<.35))continue;
-   const b=this.boulderPose(r);if(p.x+p.w/2>b.x+10&&p.x-p.w/2<b.x+b.size-10&&p.y>b.y+8&&p.y-p.h<b.y+b.size-6){this.die('boulder');break;}}
+   const b=this.boulderPose(r);if(p.x+p.w/2>b.x+10&&p.x-p.w/2<b.x+b.size-10&&p.y>b.y+8&&p.y-p.h<b.y+b.size-6){
+    // One shield absorption protects against this entire rock, not just one frame.
+    // A rock can overlap for several fixed steps as it passes below the deck.
+    if(r.shieldBlocked)continue;
+    if(this.shieldTime>0){r.shieldBlocked=true;this.hurt(b.x+b.size/2);}
+    else this.die('boulder');
+    break;
+   }}
  }
 }
 root.STONEWAKE_LEVEL=plan;root.QuarryWorld=QuarryWorld;if(typeof module!=='undefined')module.exports={QuarryWorld,plan};
