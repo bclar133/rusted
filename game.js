@@ -116,6 +116,7 @@ const audio=new Soundscape();
 function resize(){W=Math.round(innerWidth/innerHeight*720);W=clamp(W,320,2300);dpr=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='low';if(world)world.viewportWidth=W;}
 addEventListener('resize',resize);resize();
 function showScreen(next){
+ if(next==='play')yard?.releaseMenu();
  screen=next;for(const [id,state]of[['loading','loading'],['menu','menu'],['pauseMenu','pause'],['settings','settings'],['complete','complete']])$(id).classList.toggle('hidden',next!==state);
  const gameVisible=['play','pause','settings','complete'].includes(next)&&world;
  $('hud').classList.toggle('hidden',!gameVisible);$('objective').classList.toggle('hidden',next!=='play');$('touch').classList.toggle('hidden',!coarse||next!=='play');$('help').classList.toggle('hidden',next!=='play'||now>helpUntil||coarse);$('prompt').classList.add('hidden');
@@ -590,10 +591,11 @@ function renderStormglass(){
 }
 
 function render(){
- ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#234b40';ctx.fillRect(0,0,W,H);
+ ctx.setTransform(dpr,0,0,dpr,0,0);
  if(!yard)return;
  const isMenu=!world||screen==='menu'||screen==='loading'||(screen==='settings'&&settingsReturn==='menu');
- if(!isMenu){
+ if(isMenu)return yard.menu(ctx,menuWorld,W,now,prefs.reduced,dpr);
+ ctx.fillStyle='#234b40';ctx.fillRect(0,0,W,H);
   switch(world.plan.chapter){
    case 8: case 7: case 6: return renderStormglass();
    case 5: return renderArboretum();
@@ -601,9 +603,7 @@ function render(){
    case 3: return renderFlooded();
    case 2: return renderRootworks();
   }
- }
- const state=isMenu?menuWorld:world,cam=isMenu?(prefs.reduced?0:80+Math.sin(now*.07)*45):world.camera;
- const time=isMenu?now:state.time;
+ const state=world,cam=world.camera,time=state.time;
  yard.environment(ctx,state,cam,W,time,prefs.reduced);
  yardRail(state,cam);
  for(const e of LEVEL.entities){
@@ -626,14 +626,14 @@ function render(){
   if(e.kind==='warden'&&e.hp===1&&!e.dead){ctx.fillStyle='#edbf68';ctx.fillRect(e.x-cam-9,e.y-e.h-9,18,3);}
  }
  const p=state.player;
- if(!isMenu)actorShadow(state,cam);
- figures.player(ctx,p,(isMenu?800:p.x)-cam,isMenu?560:p.y,time,prefs.reduced,isMenu);
+ actorShadow(state,cam);
+ figures.player(ctx,p,p.x-cam,p.y,time,prefs.reduced,false);
  yard.foreground(ctx,cam,W,time,prefs.reduced);
- if(!isMenu)for(const q of particles){ctx.globalAlpha=Math.max(0,q.life);ctx.fillStyle=q.color;ctx.beginPath();ctx.arc(q.x-cam,q.y,2,0,Math.PI*2);ctx.fill();}ctx.globalAlpha=1;
+ for(const q of particles){ctx.globalAlpha=Math.max(0,q.life);ctx.fillStyle=q.color;ctx.beginPath();ctx.arc(q.x-cam,q.y,2,0,Math.PI*2);ctx.fill();}ctx.globalAlpha=1;
  if(state.powered){const glow=ctx.createLinearGradient(0,0,W,0);glow.addColorStop(0,'#f4d99708');glow.addColorStop(1,'#f4d99718');ctx.fillStyle=glow;ctx.fillRect(0,0,W,720);}
 }
 function updateHUD(){
- if(!world)return;const p=world.player,cache=p.hp+'|'+world.seeds.size;
+ if(!world||screen==='menu'||(screen==='settings'&&settingsReturn==='menu'))return;const p=world.player,cache=p.hp+'|'+world.seeds.size;
  if(cache!==hudCache){$('energy').innerHTML=Array.from({length:3},(_,i)=>`<span class="energy-cell ${i>=p.hp?'empty':''}"></span>`).join('');$('energy').setAttribute('aria-label',`${p.hp} of 3 energy`);$('seedCount').innerHTML=world.seeds.size+' <small>/ 3</small>';hudCache=cache;}
  $('routeProgress').style.width=clamp(p.x/world.plan.world.width*100,0,100)+'%';
  const objective=world.plan.chapter===8?(world.gateOn?'The Cairnkeeper grants passage · enter the gate':world.quarryOn?'Climb the stairs · speak to the Cairnkeeper':world.seeds.size===3?'Light the keeper beacon below the stairs':`Explore Stonewake · ${world.seeds.size}/3 power seeds`):world.plan.chapter===7?(world.magnetOn?'Reach the onward passage':world.seeds.size===3?'Restore the magnetic core':p.x>4600&&p.x<5430?world.liftOn?'Ride the freight lift · jump to the upper landing':'Power the freight lift at its switch':`Explore the cathedral · ${world.seeds.size}/3 power seeds`):world.plan.chapter===6?(world.eyeOn?'Reach the onward passage':world.seeds.size===3?'Power and align the Watching Eye':`Explore Stormglass · ${world.seeds.size}/3 power seeds`):world.plan.chapter===5?(world.clockOn?'Reach the onward passage':world.seeds.size===3?'Synchronise the botanical clock':p.x<2540?(world.routing==='carriage'?'Board the rail carriage · cross the gap':'Route power back to the rail carriage'):p.x<4010?(world.routing==='lift'?'Ride the lift to the upper landing':'Route power to the lift at the east switch'):`Explore the arboretum · ${world.seeds.size}/3 power seeds`):world.plan.chapter===4?(world.canopyOn?'Reach the greenhouse gate':world.seeds.size===3?'Restore the garden irrigation':`Explore Sky Gardens · ${world.seeds.size}/3 power seeds`):world.plan.chapter===3?(world.sluiceOn?'Reach the canopy passage':world.seeds.size===3?'Restore the exchange sluice':p.x<1800?'Cross the broken transit platforms':p.x<2820?(world.raised[0]?'Ride the float to the upper platform':'Fill the first basin · raise its float'):p.x>4380&&p.x<5420?(world.raised[1]?'Ride the second float · reach the far bank':'Fill the second basin · raise its float'):`Recover power seeds · ${world.seeds.size}/3`):world.plan.chapter===2?(world.pumpOn?'Reach the exchange passage':world.seeds.size===3?'Restore the root pump':world.bridgeMotion&&p.x<2300?(world.routing==='bridge'?'Lowering the root bridge…':'Raising the root bridge…'):p.x<1920?(world.routing==='lift'?'Find the switch · lower the root bridge':'Cross the lowered root bridge'):p.x<2300?'Route power to the freight lift':p.x<3200?'Power the lift · ride to the upper landing':`Restore the pump · ${world.seeds.size}/3 power seeds`):world.powered?'Reach the old exit hatch':world.seeds.size===3?'Find the socket · restore the crossing':`Find the power seeds · ${world.seeds.size}/3`;
