@@ -6,7 +6,7 @@ The game and main menu use the same oblique turbine and botanical layers. The to
 
 The wheel has ten equally spaced, curved vanes. An interval of 36 degrees covers one repeat. The offline mesh renderer projects the hub, bolts, vanes and rolled edges along a shared axle and calculates shading for every angle. The six WebP sheets store 120 projections in forward order. The runtime reads them in reverse, starting at frame zero and wrapping through frame 119. A full revolution takes 20 seconds. No video or uncompressed source frames are shipped.
 
-The five hanging clusters each have 17 pivoted stem segments, with delayed tip movement. Menu time drives the menu scene. Simulation time drives gameplay, so the blades and foliage freeze when paused. Reduced motion uses 28% speed, less foliage travel and fewer particles.
+The five hanging clusters each have 17 pivoted stem segments, with delayed tip movement. The menu holds a fixed camera and caches two layers until resize or play. Its clock still drives the vanes, fern fronds, hanging ivy and drifting pollen. Simulation time drives gameplay, so the blades and foliage freeze when paused. Reduced motion uses 28% speed, less foliage travel and fewer particles.
 
 ## Art and gameplay
 

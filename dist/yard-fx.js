@@ -40,16 +40,22 @@ function stem(g,im,x,y,w,root,phase,t,wind=1){
  for(let i=0;i<N;i++){let u=(i+.5)/N,angle=wind*(-.23-.119*sin(2*T*t/6+phase-1.9*u)-.087*u*sin(4*T*t/6+2*phase-u*4)-.052*cos(T*t+phase-u*9))*Math.sqrt(u)
  g.rotate(angle);g.drawImage(im,0,i*im.height/N,im.width,im.height/N+1,-w*root,0,w,seg+.59);g.translate(0,seg);g.rotate(-angle)}g.restore()}
 function pulse(g,x,y,t,col){let v=.8+.12*sin(2*t*PI)+.07*cos(4*t*PI);glow(g,x,y,42,col,.28*v);glow(g,x,y,10,col,.75*v)}
+// Blend all five shafts at once, with the same camera drift as the sunlight.
+let sunlight
 function flare(g,t,cam){
  const u=t*T/6,sun=1004-cam*.07
- g.save();g.globalCompositeOperation='screen'
- for(let i=0;i<5;i++){
- let x=sun+(i-2)*64+9*sin(u+i*7),y=152+25*sin(i*3),w=[16,68,23,102,32][i]
- g.save();g.translate(x,y);g.rotate(.86);const a=g.createLinearGradient(-w,0,w,0);
- a.addColorStop(0,'#ffdb8300');a.addColorStop(.5,'#ffdb83');a.addColorStop(1,'#ffdb8300');g.fillStyle=a;g.globalAlpha=.042+.018*sin(i+u*2)
- g.fillRect(-w,-25,w*2,850);g.restore()
- }
- glow(g,sun,159,218,'#ffc269',.22+.038*sin(u));g.restore()
+ if(!sunlight)sunlight=tex(384,240,c=>{
+   c.scale(1/3,1/3)
+   for(let i=0;i<5;i++){
+   let x=852+(i-2)*64+9*sin(i*7),y=152+25*sin(i*3),w=[16,68,23,102,32][i]
+   c.save();c.translate(x,y);c.rotate(.86);const a=c.createLinearGradient(-w,0,w,0);
+   a.addColorStop(0,'#ffdb8300');a.addColorStop(.5,'#ffdb83');a.addColorStop(1,'#ffdb8300');c.fillStyle=a;c.globalAlpha=.053+.012*sin(i)
+   c.fillRect(-w,-25,w*2,850);c.restore()
+   }
+   glow(c,852,159,218,'#ffc269',.26)
+ })
+ g.save();g.globalCompositeOperation='screen';g.globalAlpha=.84+.15*sin(u)
+ g.drawImage(sunlight,sun-852+8*sin(u),0,1152,720);g.restore()
 }
 function mechanicalWheel(g,images,motion){
  g.save();g.translate(865,593);g.rotate(-.024)
@@ -104,10 +110,12 @@ function init(images) {
  const [ivy,spray,lantern,bush,fern,cap]=leaves
  const jumpDeck=cut(images.dawn_step,[38,76.5,1011,218.5],.58)
  const panels=[[14,0,2145,327],[14,390,2145,313]].map(b=>cut(images.dawn_decks,b,.72))
- function turbine(g,cx,cy,sz,motion){
+ function turbine(g,cx,cy,sz,motion,cowlOnly=false,rotorOnly=false){
  const t=motion.windTime,u=t*T/6
  g.save();g.translate(cx,cy);g.scale(sz,sz);g.translate(-865,-593)
- g.drawImage(cowl,0,0,1254,1254);mechanicalWheel(g,images,motion)
+ if(!rotorOnly)g.drawImage(cowl,0,0,1254,1254)
+ if(cowlOnly){g.restore();return}
+ mechanicalWheel(g,images,motion)
  pulse(g,225,604,t,'#ffb436')
  // Painted ferns pivot around their rooted ends. Three lengths flutter out of phase.
  const fronds=[[748,99,124,-.04],[802,88,121,.45],[1128,380,132,1.15],[1112,370,160,.66],[366,182,150,1.37],[391,644,136,.46]]
@@ -145,7 +153,18 @@ function init(images) {
  g.restore()
  if(w>255){stem(g,ivy,x+w*.72,y-4,31,.47,phase,t,.58*amount);stem(g,ivy,x+w*.19,y-4,35,.47,phase+3,t,.83*amount)}
  }
- function environment(g,state,cam,W,time,reduced) {
+ // These soft masks move with the machine and viewport. Reuse the gradients.
+ let penumbra,edgeMask,edgeWidth
+ function shadow(g,cx){
+   if(cx < -274)return
+   if(!penumbra)penumbra=tex(260,161,c=>{
+     const f=c.createRadialGradient(130,139,6.67,130,139,130)
+     f.addColorStop(0,'#092627bd');f.addColorStop(.63,'#0a25262e');f.addColorStop(1,'#061b1b00')
+     c.fillStyle=f;c.fillRect(0,0,260,161)
+   })
+   g.drawImage(penumbra,cx-546,161,780,483)
+ }
+ function environment(g,state,cam,W,time,reduced,plate=false) {
  const {terrain,seeds,checkpoint,caches}=state,motion=pose(time,reduced)
  const t=motion.windTime,u=t*T/6,cy=313,cx=326-cam*.34
  // Leave space at right for the camera. Drift in depth as the depot recedes.
@@ -160,11 +179,23 @@ function init(images) {
  }
  for(let j=0;j<3;j++){let x=730+dx+20*j+45*sin(u+.4*j),y=257+11*j+5*cos(2*u+j);
  g.strokeStyle='#223f396f';g.lineWidth=1.4;let h=3.2*sin(u*9+2*j);g.beginPath();g.moveTo(x-6,y-h);g.quadraticCurveTo(x-3,y-2,x,y);g.quadraticCurveTo(x+3,y-2,x+6,y-h);g.stroke()}
- if(cx>-230)turbine(g,cx,cy,.584,motion)
+ if(cx>-230)turbine(g,cx,cy,.584,motion,plate)
+ if(plate){g.restore();return}
+ scenery(g,terrain,cam,W,motion)
+ for(let e of state.plan.entities){
+ let x=e.x-cam,y=e.y
+ if(x< -40||x>W+40)continue
+ if(e.type==='seed'&&!seeds.has(e.label)){let sy=y-24+motion.amount*3*sin(2*u+e.x)
+ mist(g,x,y,21,3,'#040d0a',.65);glow(g,x,sy,34,'#ffad24',.38+.13*sin(3*u));piece(g,seed,x,sy,24,.5,.5);gleam(g,x+5,sy-6,t)}
+ if(e.type==='checkpoint'){let active=checkpoint>=+e.label.slice(-1);foot(g,x,y,18);piece(g,light,x,y,37.5);if(active){pulse(g,x,y-65,t,'#42ffef');glow(g,x,y-64,65,'#4dffe8',.3);gleam(g,x,y-63,t)}else shape(g,x,y-64,5.1,6.2,'#153035ad')}
+ if(e.type==='cache'&&!caches.has(e.label)&&memory)piece(g,memory,x,y-9+motion.amount*3*sin(2*u),26)
+ }
+ g.restore()
+ }
+ function scenery(g,terrain,cam,W,motion){
+ const t=motion.windTime,u=t*T/6
  // Patch of penumbra across the lower machinery keeps the ceramic head readable.
- const shadow=g.createRadialGradient(cx-156,578,20,cx-156,578,390)
- shadow.addColorStop(0,'#092627bd');shadow.addColorStop(.63,'#0a25262e');shadow.addColorStop(1,'#061b1b00')
- g.fillStyle=shadow;g.fillRect(cx-550,160,830,483)
+ shadow(g,326-cam*.34)
  flare(g,t,cam*.22)
  // Passing overhead inspection lamps, attached above the frame.
  for(let i=0;i<9;i++){
@@ -187,15 +218,6 @@ function init(images) {
  }
  }
  }
- for(let e of state.plan.entities){
- let x=e.x-cam,y=e.y
- if(x< -40||x>W+40)continue
- if(e.type==='seed'&&!seeds.has(e.label)){let sy=y-24+motion.amount*3*sin(2*u+e.x)
- mist(g,x,y,21,3,'#040d0a',.65);glow(g,x,sy,34,'#ffad24',.38+.13*sin(3*u));piece(g,seed,x,sy,24,.5,.5);gleam(g,x+5,sy-6,t)}
- if(e.type==='checkpoint'){let active=checkpoint>=+e.label.slice(-1);foot(g,x,y,18);piece(g,light,x,y,37.5);if(active){pulse(g,x,y-65,t,'#42ffef');glow(g,x,y-64,65,'#4dffe8',.3);gleam(g,x,y-63,t)}else shape(g,x,y-64,5.1,6.2,'#153035ad')}
- if(e.type==='cache'&&!caches.has(e.label)&&memory)piece(g,memory,x,y-9+motion.amount*3*sin(2*u),26)
- }
- g.restore()
  }
  function foreground(g,cam,W,time,reduced){
  const t=pose(time,reduced).windTime,u=t*T/6
@@ -208,10 +230,42 @@ function init(images) {
  piece(g,fern,a-12,768,i%2?136:188,.16,.97,.15+angle*(i%2?1:2),i%3?1:-1)
  if(i%2===0)piece(g,cap,a+84,734,80)
  }
- const v=g.createRadialGradient(W*.56,313,max(210,W*.25),W*.52,363,max(500,W*.61));v.addColorStop(0,'#09221e00');v.addColorStop(.8,'#0624281f');v.addColorStop(1,'#011f2a85');g.fillStyle=v;g.fillRect(0,0,W,720)
+ if(edgeWidth!==W){
+   edgeWidth=W
+   edgeMask=tex(W/4,180,c=>{
+     c.scale(.25,.25)
+     const v=c.createRadialGradient(W*.56,313,max(210,W*.25),W*.52,363,max(500,W*.61))
+     v.addColorStop(0,'#09221e00');v.addColorStop(.8,'#0624281f');v.addColorStop(1,'#011f2a85')
+     c.fillStyle=v;c.fillRect(0,0,W+4,720)
+   })
+ }
+ g.drawImage(edgeMask,0,0,W,720)
  g.restore()
  }
- return {environment,foreground}
+ // Frame the wheel between two still paintings while the level selector is open.
+ // Keep the moving fronds in front of the vanes and behind the ceramic ledge.
+ let backdrop,front,menuKey
+ function releaseMenu(){backdrop=front=menuKey=null}
+ function menu(g,state,W,time,reduced,dpr){
+   const cam=80,key=W+'|'+dpr+'|'+reduced
+   if(menuKey!==key){
+     releaseMenu()
+     const scale=min(dpr,1.5)
+     const layer=draw=>tex(W*scale,720*scale,(c,w,h)=>{c.scale(w/W,h/720);draw(c)})
+     backdrop=layer(c=>environment(c,state,cam,W,0,reduced,true))
+     front=layer(c=>{
+       scenery(c,state.terrain,cam,W,pose(0,reduced))
+       foreground(c,cam,W,0,true)
+     })
+     menuKey=key
+   }
+   g.drawImage(backdrop,0,0,W,720)
+   const motion=pose(time,reduced)
+   turbine(g,326-cam*.34,313,.584,motion,false,true)
+   g.drawImage(front,0,0,W,720)
+   if(!reduced)motes(g,motion.windTime,cam,W,Math.round(W*.04))
+ }
+ return {environment,foreground,menu,releaseMenu}
 }
 root.RustedYardFX={pose,init,foot,stem,mechanicalWheel,tower}
 })(window)

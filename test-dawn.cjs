@@ -22,6 +22,26 @@ test('Menu and game both use the new assets and the same direction',()=>{
  assert(art.images.dawn_shroud&&art.images.dawn_warden&&art.images.dawn_player);
  assert(!art.images.yard_rotor);
 });
+test('Menu reuses the artwork, advances the blades, and releases both layers for play',()=>{
+ const calls=[];
+ const g=new Proxy({globalAlpha:1,drawImage:image=>calls.push(image)},{
+   get:(o,k)=>k in o?o[k]:()=>({addColorStop(){}})
+ });
+ box.document={createElement:()=>({getContext:()=>g})};
+ const images=Object.fromEntries(Object.keys(art.images).map(name=>[name,{width:1400,height:920,name}]));
+ const stage=yard.init(images);
+ const draw=(t,width=1000)=>{
+   calls.length=0;
+   stage.menu(g,{terrain:[]},width,t,false,1);
+   return calls.filter(img=>img.name).map(img=>img.name);
+ };
+ assert(draw(0).includes('dawn_depot'));
+ assert.deepEqual(draw(.1),['dawn_vanes5']);
+ assert.deepEqual(draw(.6),['dawn_vanes4']);
+ assert(draw(.7,1300).includes('dawn_depot'));
+ stage.releaseMenu();
+ assert(draw(.8,1300).includes('dawn_depot'));
+});
 test('The lift pulley rolls exactly one cable length in both motion modes',()=>{
  for(const reduced of [false,true])for(let i=0;i<6;i++){
   const a=magnet.liftPose(1,i,reduced),b=magnet.liftPose(2.7,i,reduced);
