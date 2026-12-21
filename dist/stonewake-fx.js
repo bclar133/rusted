@@ -9,11 +9,11 @@ function keeperPose(time,gateOn,keeperTime){
 // Sources are traced in the original painting's 1536 x 512 coordinate space.
 // The grille is restored above its fire, so the metal never burns or vanishes.
 function flame(ctx,x,y,width,height,time,seed){
- const sway=Math.sin(time*3.9+seed)*width*.13;
- const h=height*(.83+.12*Math.sin(time*6.1+seed)+.05*Math.sin(time*11.3+seed*2));
+ const sway=(Math.sin(time*3.9+seed)*.38+Math.cos(time*6.8+seed*.75)*.25)*width;
+ const h=height*(.74+.21*Math.sin(time*(5.6+Math.cos(seed))+seed)+.12*Math.sin(time*10.3+seed*2));
  const g=ctx.createLinearGradient(x,y,x,y-h);g.addColorStop(0,'#fff3ac');g.addColorStop(.24,'#ffd75c');g.addColorStop(.58,'#f78c27cc');g.addColorStop(1,'#db562000');ctx.fillStyle=g;
  ctx.beginPath();ctx.moveTo(x-width*.52,y+3);
- ctx.bezierCurveTo(x-width*.78,y-h*.27,x+width*.25,y-h*.44,x+sway-width*.15,y-h);
+ ctx.bezierCurveTo(x-width*(.48+.27*Math.sin(time*4+seed)),y-h*.35,x+sway+width*.56,y-h*.53,x+sway-width*.15,y-h);
  ctx.bezierCurveTo(x+width*.7+sway,y-h*.67,x+width*.17,y-h*.36,x+width*.57,y+3);ctx.closePath();ctx.fill();
  const core=ctx.createLinearGradient(x,y,x,y-h*.62);core.addColorStop(0,'#fff8ceef');core.addColorStop(1,'#ffce4200');ctx.fillStyle=core;
  ctx.beginPath();ctx.moveTo(x-width*.23,y);ctx.quadraticCurveTo(x-width*.19,y-h*.28,x+sway*.6,y-h*.66);ctx.quadraticCurveTo(x+width*.3,y-h*.2,x+width*.23,y);ctx.fill();
@@ -37,6 +37,15 @@ function colossus(ctx,images,time,reduced,powered){
  // Fire through the dark mouth opening under the robot's helmet.
  ctx.save();aperture(ctx,[[724,119],[773,105],[789,115],[739,135]]);
  for(let i=0;i<7;i++)flame(ctx,734+i*7,137-i*2.4,10,26,t+i*.15,i+13);ctx.restore();
+ // Radiant heat plays over the surrounding metal.
+ ctx.save();ctx.globalCompositeOperation='screen';
+ for(const [x,y,r] of [[895,252,86],[1083,222,36],[753,118,31]]){
+   ctx.globalAlpha=(.19+.036*Math.sin(t*4.4+x)+.022*Math.sin(t*7.3+y))*(powered?1.14:1);
+   const warm=ctx.createRadialGradient(x,y,0,x,y,r);
+   warm.addColorStop(0,'#ffb04b');warm.addColorStop(.53,'#fc731d88');warm.addColorStop(1,'#ff763800');
+   ctx.fillStyle=warm;ctx.fillRect(x-r,y-r,2*r,2*r);
+ }
+ ctx.restore();
  // Thin, wind-carried smoke: translucent feathered wisps rather than solid discs.
  for(const source of [[884,210,1],[1084,205,.6],[754,112,.55]]){
   const [sx,sy,size]=source;
@@ -61,10 +70,40 @@ function boulder(ctx,s,r,images,reduced){const x=r.x-s.camera,im=images.sw_platf
   ctx.fillStyle='#302a225c';ctx.beginPath();ctx.ellipse(x+r.width/2,r.top_y+1,r.width*.46,4,0,0,Math.PI*2);ctx.fill();
   ctx.fillStyle='#d7c49a';for(let i=0;i<8;i++){const age=(r.timer+i*.027)%.24;const yy=r.top_y-160+age*640,xx=x+r.width*.2+i*r.width*.08+(yy-r.top_y)*Math.tan(12*Math.PI/180);ctx.fillRect(xx,yy,2+i%2,3+i%3);}
  }
- if(r.state==='falling'||r.state==='smashed'&&r.impactAge<.55){const p=s.boulderPose(r);ctx.drawImage(images.sw_boulder,p.x-s.camera,p.y,p.size,p.size);}
+ if(r.state==='falling'||r.state==='smashed'&&r.impactAge<.55){const p=s.boulderPose(r);ctx.save();ctx.translate(p.x-s.camera+p.size/2,p.y+p.size/2);
+   if(!reduced)ctx.rotate((p.y-r.top_y+p.size)*.0025);
+   ctx.drawImage(images.sw_boulder,-p.size/2,-p.size/2,p.size,p.size);ctx.restore();}
  if(r.state==='smashed'&&r.impactAge<.8&&!reduced){ctx.save();const age=r.impactAge;ctx.fillStyle='#c4b18a';ctx.globalAlpha=.18*(1-age/.8);for(let i=0;i<10;i++){ctx.beginPath();ctx.ellipse(x+r.width/2+Math.sin(i*2.7)*age*170,r.top_y-Math.abs(Math.cos(i))*age*85+age*age*180,5+age*18,3+age*9,0,0,Math.PI*2);ctx.fill();}ctx.restore();}
 }
-function sanctuary(ctx,s,images,W){const left=9890-s.camera;if(left>W+100)return;
+// A reveal can start with the keeper far outside the viewport. Store presentation time
+// separately from the quarry switch, which still determines access and save state.
+const seenAt=new WeakMap();
+function revealProgress(s,W,reduced) {
+ const base=clamp((s.keeperReveal??1.2)/1.2,0,1);
+ if(!s.player||s.gateOn||reduced)return base;
+ const distance=11000-s.camera;
+ if(!seenAt.has(s)&&distance<=W-52&&distance>=-50)seenAt.set(s,s.time);
+ if(!seenAt.has(s))return 0;
+ // A fast runner can never reach an invisible NPC.
+ const near=clamp((s.player.x-10640)/245,0,1);
+ return Math.min(base,Math.max(near,clamp((s.time-seenAt.get(s))/.78,0,1)));
+}
+function stairLights(ctx,s,reduced){
+ const age=s.keeperReveal??1.2;
+ for(const [i,step] of s.plan.stairs.entries()){
+   const x=step.x+step.width*.5-s.camera,y=step.top_y+6;
+   if(x<-55)continue;
+   const elapsed=age-i*.105;
+   if(elapsed<0)continue;
+   const wave=reduced?0:Math.pow(Math.max(0,Math.cos((s.time-i*.14)*3)),10);
+   ctx.save();ctx.globalAlpha=clamp(elapsed/.14,0,1)*(.55+wave*.4);
+   const light=ctx.createRadialGradient(x,y,0,x,y,22+wave*9);
+   light.addColorStop(0,'#fffabe');light.addColorStop(.24,'#ffb342aa');light.addColorStop(1,'#ff892800');
+   ctx.fillStyle=light;ctx.fillRect(x-32,y-32,64,64);ctx.translate(x,y);ctx.rotate(Math.PI/4);
+   ctx.fillStyle='#fff3b1';ctx.fillRect(-2,-2,4,4);ctx.restore();
+ }
+}
+function sanctuary(ctx,s,images,W,reduced=false){const left=9890-s.camera;if(left>W+100)return;
  if(!summitLayer&&images.sw_sanctuary){
   summitLayer=document.createElement('canvas');summitLayer.width=1536;summitLayer.height=720;const c=summitLayer.getContext('2d');
   // Continue the illustrated rock mass below the camera-facing stair plate.
@@ -77,7 +116,8 @@ function sanctuary(ctx,s,images,W){const left=9890-s.camera;if(left>W+100)return
  const leaf=images.sw_gate_leaf,opening=s.gateOpening||0;if(leaf){const narrow=Math.max(4,75*Math.cos(opening*Math.PI*.48)),lx=11131-s.camera,rx=11281-s.camera;
   ctx.save();ctx.beginPath();ctx.moveTo(lx,261);ctx.lineTo(lx,166);ctx.quadraticCurveTo(lx,88,(lx+rx)/2,88);ctx.quadraticCurveTo(rx,88,rx,166);ctx.lineTo(rx,261);ctx.closePath();ctx.clip();
   ctx.drawImage(leaf,lx,88,narrow,173);ctx.translate(rx,0);ctx.scale(-1,1);ctx.drawImage(leaf,0,88,narrow,173);ctx.restore();}
- const goat=images.sw_goat;if(goat&&(s.quarryOn||s.gateOn)){ctx.save();const reveal=clamp((s.keeperReveal??1.2)/1.2,0,1);ctx.globalAlpha=reveal*reveal*(3-2*reveal);const i=keeperPose(s.time,s.gateOn,s.keeperTime),scale=.34;ctx.drawImage(goat,i%4*384,Math.floor(i/4)*512,384,512,11000-s.camera-260*scale,276-455*scale,384*scale,512*scale);ctx.restore();}
+ if(s.quarryOn&&s.plan?.stairs)stairLights(ctx,s,reduced);
+ const goat=images.sw_goat;if(goat&&(s.quarryOn||s.gateOn)){ctx.save();const reveal=revealProgress(s,W,reduced);ctx.globalAlpha=reveal*reveal*(3-2*reveal);const i=keeperPose(s.time,s.gateOn,s.keeperTime),scale=.34;ctx.drawImage(goat,i%4*384,Math.floor(i/4)*512,384,512,11000-s.camera-260*scale,276-455*scale,384*scale,512*scale);ctx.restore();}
 }
 function environment(ctx,s,images,art,W,reduced){
  ctx.fillStyle='#78918c';ctx.fillRect(0,0,W,720);
@@ -87,8 +127,8 @@ function environment(ctx,s,images,art,W,reduced){
  if(bottom<720){const depth=ctx.createLinearGradient(0,bottom,0,720);depth.addColorStop(0,'#78918c');depth.addColorStop(1,'#456563');ctx.fillStyle=depth;ctx.fillRect(0,bottom,W,720-bottom);}
  for(const p of s.terrain){if(p.stair&&p.id!=='approachStep'||p.id==='summit')continue;const xx=p.x-s.camera;if(xx>W+100||xx+p.width< -100)continue;rockDeck(ctx,images,xx,p.top_y,p.width);}
  for(const r of s.rockfalls)if(r.x-s.camera<W+140&&r.x+r.width-s.camera> -140)boulder(ctx,s,r,images,reduced);
- sanctuary(ctx,s,images,W);
+ sanctuary(ctx,s,images,W,reduced);
  if(!reduced){ctx.fillStyle='#eadcc070';for(let i=0;i<15;i++){const xx=((i*179+s.time*7-s.camera*.16)%(W+40)+W+40)%(W+40);ctx.beginPath();ctx.arc(xx,110+(i*71+s.time*3)%540,1,0,Math.PI*2);ctx.fill();}}
 }
-root.RustedQuarryFX={environment,colossus,keeperPose,boulder,sanctuary,rockDeck};
+root.RustedQuarryFX={environment,colossus,keeperPose,boulder,sanctuary,rockDeck,revealProgress};
 })(typeof window!=='undefined'?window:globalThis);

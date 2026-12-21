@@ -34,6 +34,7 @@ node test-enemy-render.cjs
 node test-sky.cjs
 node test-arboretum.cjs
 node test-yard-fx.cjs
+node test-dawn.cjs
 node test-rootworks-fx.cjs
 node test-stormglass.cjs
 node test-magnetic.cjs
@@ -42,7 +43,7 @@ node test-progression.cjs
 node test-loading.cjs
 ```
 
-These 138 checks cover movement, collisions, level traversal, bridge rotation, checkpoints, pumps, enemies, asset references and changing water animation frames.
+These 147 checks cover movement, collisions, level traversal, bridge rotation, checkpoints, pumps, enemies, asset references and changing water animation frames.
 
 ## Project layout
 
@@ -62,7 +63,7 @@ Sky Gardens adds ten enemies, animated waterfalls and a drifting Garden Keeper a
 
 Clockwork Arboretum adds animated botanical clock machinery, power-routed carriages and a lift, twelve enemies and two high shield detours. See `CLOCKWORK_ARBORETUM.md`.
 
-The Waking Yard turbine rotates inside a fixed housing, and hanging foliage bends with its airflow. See `WAKING_YARD_TURBINE.md`.
+The Waking Yard opens in a sunlit depot with an anticlockwise turbine inside a fixed housing. The articulated player and chapter-specific artwork run on the game clock. See `WAKING_YARD_TURBINE.md`.
 
 Stormglass Observatory introduces short precision jumps on glass panels that fall 0.4 seconds after contact, sixteen enemies, two high shield detours and the tilting Watching Eye telescope. See `STORMGLASS.md` for behaviour and validation scope.
 

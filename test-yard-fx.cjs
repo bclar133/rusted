@@ -1,11 +1,47 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
-const box={window:{}};vm.runInNewContext(fs.readFileSync('dist/yard-fx.js','utf8'),box);const fx=box.window.RustedYardFX;
-const images=Object.fromEntries(['housing','frame','rotor','vine0','vine1','vine2'].map(name=>['yard_'+name,{id:name,width:name.startsWith('vine')?200:1672,height:name.startsWith('vine')?500:941}]));
-const art={yardTurbine:{center:[549,510],radii:[224,312],angle:-.04}};
-function render(t,reduced=false){const calls=[];const ctx=new Proxy({createRadialGradient:()=>({addColorStop(){}}),drawImage:(img,...args)=>calls.push(['image',img.id,...args])},{get:(o,k)=>k in o?o[k]:(...args)=>calls.push([k,...args])});fx.draw(ctx,images,art,20,-12,1270,715,t,reduced);return calls;}
+const box={window:{}};
+vm.runInNewContext(fs.readFileSync('dist/yard-fx.js','utf8'),box);
+const fx=box.window.RustedYardFX;
+const images=Object.fromEntries(Array.from({length:6},(_,id)=>['dawn_vanes'+id,{id}]));
+function trace(run){
+ const calls=[];
+ const ctx=new Proxy({createRadialGradient:()=>({addColorStop(){}}),drawImage:(img,...args)=>calls.push(['image',img.id,...args])},{get:(o,k)=>k in o?o[k]:(...args)=>calls.push([k,...args])});
+ run(ctx);return calls;
+}
+const render=(t,reduced=false)=>trace(g=>fx.mechanicalWheel(g,images,fx.pose(t,reduced)));
+const vine=t=>trace(g=>fx.stem(g,{id:'ivy',width:230,height:590},732,78,96,.47,2.2,t,1.12));
 function test(n,f){f();console.log('PASS '+n);}
-test('Rotor rotates in its circular plane after applying the fixed housing projection',()=>{const calls=render(3),rotor=calls.findIndex(c=>c[0]==='image'&&c[1]==='rotor');assert(rotor>0);assert(calls.findIndex(c=>c[0]==='fill')<calls.findIndex(c=>c[0]==='image'&&c[1]==='housing'));assert(calls.findIndex(c=>c[0]==='image'&&c[1]==='frame')>rotor);assert(calls.slice(0,rotor).some(c=>c[0]==='scale'&&c[1]===224&&c[2]===312));const rotations=calls.slice(0,rotor).filter(c=>c[0]==='rotate');assert.equal(rotations[0][1],-.04);assert.equal(rotations[1][1],3*.42);});
-test('Housing, frame, aperture and rotor pivot remain fixed while blades change angle',()=>{const a=render(1),b=render(2);for(const part of ['housing','frame'])assert.deepEqual(a.find(c=>c[0]==='image'&&c[1]===part),b.find(c=>c[0]==='image'&&c[1]===part));assert.deepEqual(a.filter(c=>c[0]==='arc'),b.filter(c=>c[0]==='arc'));assert.deepEqual(a.filter(c=>c[0]==='translate').slice(0,2),b.filter(c=>c[0]==='translate').slice(0,2));assert.notDeepEqual(a.filter(c=>c[0]==='rotate'),b.filter(c=>c[0]==='rotate'));});
-test('Foliage roots stay attached while tips bend and flutter with changing airflow',()=>{for(const t of [0,.3,1.7,6.2]){const p=fx.vineOffset(0,t,.3,40,false);assert(p.x===0&&p.y===0);}assert.notDeepEqual(fx.vineOffset(1,.1,.3,40,false),fx.vineOffset(1,1.2,.3,40,false));const a=render(.1).filter(c=>c[0]==='image'&&c[1]==='vine0'),b=render(1.2).filter(c=>c[0]==='image'&&c[1]==='vine0');assert.equal(a.length,14);assert.deepEqual(a[0],b[0]);assert.notDeepEqual(a[13],b[13]);});
-test('Reduced motion retains slower rotation and smaller, still animated foliage displacement',()=>{assert(fx.pose(3,true).angle>0);assert(fx.pose(3,true).angle<fx.pose(3,false).angle);const a=fx.vineOffset(1,2,.3,40,false),b=fx.vineOffset(1,2,.3,40,true);assert(Math.abs(b.x-a.x*.25)<1e-10);assert(Math.abs(b.y-a.y*.25)<1e-10);assert.notDeepEqual(render(.1,true),render(1.2,true));});
-test('Frozen simulation time produces identical turbine and foliage frames for pause',()=>{assert.deepEqual(render(12.3),render(12.3));assert.notDeepEqual(render(12.3),render(12.4));});
+test('Viewed from the front, the rotor turns anticlockwise through all 120 projected phases',()=>{
+ const phases=Array.from({length:121},(_,i)=>fx.pose(i/60));
+ assert.equal(phases[0].frame,0);assert.equal(phases[1].frame,119);
+ assert.equal(new Set(phases.map(p=>p.frame)).size,120);
+ for(let i=1;i<=120;i++){
+   const p=phases[i];assert(p.angle<phases[i-1].angle);
+   assert.equal(p.sheet*20+p.row*5+p.col,(120-i)%120);
+ }
+ assert.equal(fx.pose(20).angle,-2*Math.PI);
+});
+test('The aperture, inclination and axle stay fixed when the rotor phase changes',()=>{
+ const a=render(.11),b=render(.93);
+ assert.deepEqual(a.filter(c=>c[0]!=='image'),b.filter(c=>c[0]!=='image'));
+ assert.deepEqual(a.find(c=>c[0]==='translate'),['translate',865,593]);
+ assert.deepEqual(a.find(c=>c[0]==='rotate'),['rotate',-.024]);
+ assert.deepEqual(a.find(c=>c[0]==='ellipse').slice(1,5),[0,0,228,464]);
+ assert.notDeepEqual(a.find(c=>c[0]==='image'),b.find(c=>c[0]==='image'));
+});
+test('The hanging frond has one fixed anchor with a moving tip',()=>{
+ const a=vine(.1),b=vine(1.2);
+ assert.deepEqual(a.find(c=>c[0]==='translate'),['translate',732,78]);
+ assert.deepEqual(a.find(c=>c[0]==='translate'),b.find(c=>c[0]==='translate'));
+ assert.equal(a.filter(c=>c[0]==='image').length,17);
+ assert.notDeepEqual(a.filter(c=>c[0]==='rotate').at(-1),b.filter(c=>c[0]==='rotate').at(-1));
+});
+test('Reduced motion slows the same direction and damps the foliage',()=>{
+ const slow=fx.pose(3,true),normal=fx.pose(3);
+ assert(slow.angle<0&&slow.angle>normal.angle);assert.equal(slow.amount,.25);
+ assert.notDeepEqual(render(.1,true),render(1.2,true));
+});
+test('Pausing freezes both foliage and rotor',()=>{
+ assert.deepEqual(render(12.3),render(12.3));assert.deepEqual(vine(12.3),vine(12.3));
+ assert.notDeepEqual(render(12.3),render(12.4));
+});
