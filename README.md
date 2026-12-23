@@ -2,7 +2,7 @@
 
 An illustrated 2D platformer about a small maintenance robot restoring an abandoned city reclaimed by nature.
 
-Eight playable regions are included: **The Waking Yard**, **Rootworks**, **The Flooded Exchange**, **Sky Gardens**, **Clockwork Arboretum**, **Stormglass Observatory**, **Magnetic Cathedral**, and **Stonewake Quarry**. The campaign is planned for ten regions; regions 9–10 are not implemented yet.
+The nine playable regions are **The Waking Yard**, **Rootworks**, **The Flooded Exchange**, **Sky Gardens**, **Clockwork Arboretum**, **Stormglass Observatory**, **Magnetic Cathedral**, **Stonewake Quarry**, and **The Leviathan Express**. A tenth chapter is planned.
 
 ## Play locally
 
@@ -39,11 +39,12 @@ node test-rootworks-fx.cjs
 node test-stormglass.cjs
 node test-magnetic.cjs
 node test-stonewake.cjs
+node test-express.cjs
 node test-progression.cjs
 node test-loading.cjs
 ```
 
-These 148 checks cover movement, collisions, level traversal, bridge rotation, checkpoints, pumps, enemies, asset references and changing water animation frames.
+These 157 checks cover movement, collisions, level traversal, bridge rotation, checkpoints, pumps, enemies, asset references and changing water animation frames. The Express test replays a complete, damage-free run from the inputs in `express-route.cjs`.
 
 ## Project layout
 
@@ -72,3 +73,11 @@ The main menu has a ten-region snaking progression map. Each completion earns 1�
 Magnetic Cathedral adds four spring launches, independent background cage lifts, eighteen existing enemies and a powered freight lift. See `MAGNETIC_CATHEDRAL.md`.
 
 Stonewake Quarry adds thirteen contact-triggered boulder platforms, animated Colossus machinery, eighteen enemies and the Cairnkeeper opening the gate above the final stone stairs. See `STONEWAKE_QUARRY.md`.
+
+## Chapter nine · The Leviathan Express
+
+Finish Stonewake Quarry to board the train. Steer right as the teal springs launch you. Jump clear of the orange-striped decks within 0.42 seconds of touching down and watch for red steam warnings.
+
+Collect all three power seeds and press **E** or **Enter** at the whistle. Outrun the collapsing track and jump from the locomotive onto the Leviathan’s brow. A missed escape sends you back to the whistle with your seeds. Replaying from the map starts at the first carriage.
+
+Earn three stars for a damage-free, death-free finish within 1:12, two for finishing within 1:50, or one for any other finish.
