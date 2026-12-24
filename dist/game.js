@@ -707,6 +707,30 @@ function loop(t){
  if(screen==='play'||screen==='complete'){for(const q of particles){q.life-=dt*.8;q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=75*dt;}particles=particles.filter(q=>q.life>0);}
  const renderStart=yardDiagnostics?performance.now():0;audio.tick();render();updateHUD();if(yardDiagnostics){canvas.dataset.renderMs=(performance.now()-renderStart).toFixed(2);canvas.dataset.frameMs=(elapsed*1000).toFixed(2);canvas.dataset.simTime=world?.time.toFixed(2)||'0';}requestAnimationFrame(loop);
 }
+// The original matte survived inside closed cable loops and trusses.
+// Mask only those apertures once at load time, preserving the lit motor.
+function openRigging(name,image){
+ const areas={
+  rail:[[84,58,150,90],[190,58,217,79],[244,79,265,86],[293,58,322,71]],
+  moving_platform:[[55,7,71,22],[374,7,390,22],[49,78,88,94],[113,78,325,94],[368,78,394,94]],
+  floating_platform:[[49,57,87,72],[114,57,325,72],[366,57,394,72]]
+ }[name];
+ const canvas=document.createElement('canvas');
+ canvas.width=image.width;canvas.height=image.height;
+ const g=canvas.getContext('2d');
+ g.drawImage(image,0,0);
+ const pixels=g.getImageData(0,0,canvas.width,canvas.height),rgba=pixels.data;
+ for(const [l,t,r,b] of areas){
+  for(let y=t;y<b;y++)for(let x=l;x<r;x++){
+   const i=4*(y*canvas.width+x);
+   // Use blue to distinguish the pale matte from warm brass at the edges.
+   const light=Math.min(rgba[i],rgba[i+1],rgba[i+2]+15);
+   rgba[i+3]*=clamp((210-light)/85,0,1);
+  }
+ }
+ g.putImageData(pixels,0,0);
+ return canvas;
+}
 async function loadArtwork(entries,pool,onProgress,ImageType=Image){
  let cursor=0,done=0;
  await Promise.all(Array.from({length:Math.min(8,entries.length)},async()=>{
@@ -721,7 +745,9 @@ async function loadArtwork(entries,pool,onProgress,ImageType=Image){
 async function load(){
  // Skip superseded sheets. The old sprites remain in the source manifest for art tools.
  const entries=Object.entries(A.images).filter(([name])=>!(/^(player_|warden_)/.test(name)||['foreground','middle_background','far_background','ground','left_endcap','right_endcap','checkpoint_on','checkpoint_off'].includes(name)));
- try{await loadArtwork(entries,images,done=>{$('loadProgress').style.width=done/entries.length*100+'%';});figures=RustedActors.init(images);yard=RustedYardFX.init(images);$('seedIcon').src=A.images.power_seed;updateSound();showScreen('menu');const requestedChapter=Number(new URLSearchParams(location.search).get('chapter'));if([2,3,4,5,6,7,8].includes(requestedChapter)||(requestedChapter===9&&P.state(9,progression,chapterSaves(),chapterFlags()).playable&&!expressSaved)||(requestedChapter===10&&P.state(10,progression,chapterSaves(),chapterFlags()).playable&&!heartSaved))startGame(false,requestedChapter);requestAnimationFrame(loop);}
+ try{await loadArtwork(entries,images,done=>{$('loadProgress').style.width=done/entries.length*100+'%';});
+ for(const name of ['rail','moving_platform','floating_platform'])images[name]=openRigging(name,images[name]);
+ figures=RustedActors.init(images);yard=RustedYardFX.init(images);$('seedIcon').src=A.images.power_seed;updateSound();showScreen('menu');const requestedChapter=Number(new URLSearchParams(location.search).get('chapter'));if([2,3,4,5,6,7,8].includes(requestedChapter)||(requestedChapter===9&&P.state(9,progression,chapterSaves(),chapterFlags()).playable&&!expressSaved)||(requestedChapter===10&&P.state(10,progression,chapterSaves(),chapterFlags()).playable&&!heartSaved))startGame(false,requestedChapter);requestAnimationFrame(loop);}
  catch(err){$('loadStatus').textContent='Some artwork could not load. Keep the assets folder beside index.html, then reload.';const button=document.createElement('button');button.className='primary';button.textContent='Try again';button.onclick=()=>location.reload();$('loading').append(button);console.error('Artwork loading failed:',err);}
 }
 load();
