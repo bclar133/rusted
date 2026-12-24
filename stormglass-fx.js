@@ -14,9 +14,9 @@ function watchingEye(ctx,images,art,time,reduced,opening){
  ctx.save();ctx.beginPath();ctx.ellipse(p[0],p[1],69,72,0,0,Math.PI*2);ctx.clip();ctx.drawImage(images.obs_backplate,0,0,1536,1024);ctx.restore();
 }
 function terrain(ctx,p,cam,images,art,width){
- const x=p.x-cam;if(x>width+50||x+p.width< -50)return;const im=images.obs_terrain;if(!im)return;const tile=640,s=tile/im.width,dy=art.stormglass.terrainDeck*s;
- ctx.save();ctx.beginPath();ctx.rect(x,p.top_y-dy,p.width,600);ctx.clip();
- for(let xx=x;xx<x+p.width;xx+=tile)ctx.drawImage(im,xx,p.top_y-dy,tile,im.height*s);ctx.restore();
+ const x=p.x-cam;if(x>width+50||x+p.width< -50)return;
+ if(p.collision==='optional_one_way')return root.RustedPlatforms.ledge(ctx,images,x,p.top_y,p.width);
+ root.RustedPlatforms.bays(ctx,images.obs_terrain,x,p.top_y,p.width,art.stormglass.terrainDeck,564,9,1191);
 }
 // Follow contact outwards. The visual countdown uses the exact glass timer.
 function fracture(ctx,p,x,reduced){
@@ -56,9 +56,13 @@ function environment(ctx,s,images,art,W,reduced){
    reflection.addColorStop(0,'#abc9ff00');reflection.addColorStop(.5,'#d8eaff');reflection.addColorStop(1,'#b1d3ff00');
    ctx.fillStyle=reflection;ctx.fillRect(0,0,W,720);ctx.restore();
  }
+ // Sink the distant arcade into mist so it cannot read as a rescue ledge.
+ const veil=ctx.createLinearGradient(0,418,0,720);
+ veil.addColorStop(0,"#7c8da400");veil.addColorStop(.64,"#63759475");veil.addColorStop(1,"#465778e0");
+ ctx.fillStyle=veil;ctx.fillRect(0,418,W,302);
  for(const p of s.terrain)terrain(ctx,p,s.camera,images,art,W);
  const sheet=images.obs_glass;
- if(sheet)for(const p of s.collapsibles){const xx=p.x-s.camera;if(xx>W+90||xx+p.width< -90||p.drop>650)continue;
+ if(sheet)for(const p of s.collapsibles){const xx=p.x-s.camera;if(xx>W+90||xx+p.width< -90||p.state==='gone'||p.drop>650)continue;
   const k=p.state==='ready'?0:1,scale=p.width/512,shake=p.state==='cracking'&&!reduced?Math.sin(s.time*95)*1.5:0,y=p.top_y-art.stormglass.glassDeck*scale+p.drop;
   ctx.save();ctx.globalAlpha=p.state==='falling'?Math.max(0,1-p.timer/.85):1;ctx.drawImage(sheet,k*512,0,512,264,xx+shake,y,p.width,264*scale);ctx.restore();
   if(p.state!=='ready')fracture(ctx,p,xx+shake,reduced);

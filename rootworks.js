@@ -1,7 +1,7 @@
 (function(root){
 'use strict';
 const terrain=[
- ['entry',0,620,560,'solid'],['catch',620,100,650,'safe_catch'],['tunnel',720,620,560,'solid'],
+ ['entry',0,620,560,'solid'],['tunnel',720,620,560,'solid'],
  ['bridgeBank',1340,220,560,'solid'],['farBank',1920,380,560,'solid'],
  ['shaftBottom',2300,480,620,'solid'],['shaftLanding',2820,440,350,'one_way'],
  ['galleryStep',3370,180,430,'one_way'],['gallery',3660,540,500,'solid'],

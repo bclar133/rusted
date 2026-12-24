@@ -161,7 +161,7 @@ function startGame(resume=false,chapter=null){
  world=ch===10?new HeartWorld(resume&&!heartSaved?.completed?heartSaved:null):ch===9?new ExpressWorld(resume?expressSaved:null):ch===8?new QuarryWorld(resume?quarrySaved:null):ch===7?new MagneticWorld(resume?magneticSaved:null):ch===6?new StormWorld(resume?stormSaved:null):ch===5?new ArborWorld(resume?arborSaved:null):ch===4?new SkyWorld(resume?skySaved:null):ch===3?new FloodWorld(resume?floodSaved:null):ch===2?new RootWorld(resume?rootSaved:null):new MossWorld(LEVEL,resume?saved:null);
  world.viewportWidth=ch===10?1280:W;world.camera=clamp(world.player.x-world.viewportWidth*.4,0,world.plan.world.width-world.viewportWidth);world.player.golden=gold();hudCache='';particles=[];lastSaveTime=world.time;helpUntil=now+14;audio.unlock();
  document.querySelector('.hud-title span').textContent=['CHAPTER ONE','CHAPTER TWO','CHAPTER THREE','CHAPTER FOUR','CHAPTER FIVE · 5 / 10','CHAPTER SIX · 6 / 10','CHAPTER SEVEN · 7 / 10','CHAPTER EIGHT · 8 / 10','CHAPTER NINE · 9 / 10','CHAPTER TEN · 10 / 10'][ch-1];document.querySelector('.hud-title strong').textContent=['The Waking Yard','Rootworks','The Flooded Exchange','Sky Gardens','Clockwork Arboretum','Stormglass Observatory','Magnetic Cathedral','Stonewake Quarry','The Leviathan Express','The Heart Engine'][ch-1];showScreen('play');storeGame();
- toast(resume?'Welcome back, little machine.':ch===10?'Jump from the Leviathan. Follow the light through the gate.':ch===9?'Land on the brass springs and steer right. Jump off striped cars before they drop.':ch===8?'Loose pebbles warn of rockfall. Jump clear quickly; the first crossing has a recovery ledge below.':ch===7?'Step onto the chevron springs to bounce. Steer in the air; the first spring has a recovery ledge below.':ch===6?'Fragile glass drops 0.4 seconds after landing. Jump again quickly; the first gap has a safe catch below.':ch===5?'Route power between the carriage and lift. Watch the clockwork and look up for rare shields.':ch===4?'Look up for rare shield blooms before the toughest enemies. Amber seeds power the gardens.':ch===3?'Mind the wider gaps. Pump water to raise the guided floats.':ch===2?'The bridge is raised. Find its switch and lower it to cross.':'Find three power seeds. Bring the old crossing back to life.',6);
+ toast(resume?'Welcome back, little machine.':ch===10?'Jump from the Leviathan. Follow the light through the gate.':ch===9?'Land on the brass springs and steer right. Jump off striped cars before they drop.':ch===8?'Loose pebbles warn of rockfall. Jump clear quickly; the first crossing has a recovery ledge below.':ch===7?'Step onto the chevron springs to bounce. Steer in the air; the first spring has a recovery ledge below.':ch===6?'Glass falls after 0.4 seconds. Jump quickly. It only returns after death.':ch===5?'Start each machine at its own switch. Look up for rare shields.':ch===4?'Look up for rare shield blooms before the toughest enemies. Amber seeds power the gardens.':ch===3?'Mind the wider gaps. Pump water to raise the guided floats.':ch===2?'The bridge is raised. Find its switch and lower it to cross.':'Find three power seeds. Bring the old crossing back to life.',6);
 }
 
 function pause(){if(screen!=='play')return;storeGame();$('pauseStats').textContent=`${world.seeds.size}/3 seeds · ${world.caches.size}/2 memories · checkpoint ${world.checkpoint}/3 · ${formatTime(world.time)}`;showScreen('pause');$('resume').focus();}
@@ -208,7 +208,7 @@ function processEvents(){
   else if(e.type==='checkpoint'){burst(world.player.x,world.player.y-35,'#8cebdc');toast('Checkpoint lit. Your progress is safe.',2.7);}
   else if(e.type==='shieldBloom'){audio.tone(620,.4,.025,'sine',1040);burst(world.player.x,world.player.y-32,'#b9f7ed');toast('Shield bloom · protected for 6 seconds or one hit',3);}
   else if(e.type==='shieldBreak'){audio.tone(920,.25,.025,'sine',340);burst(world.player.x,world.player.y-32,'#b9f7ed');toast('Shield absorbed the hit',2);}
-  else if(e.type==='arbRoute'){audio.event('restore');toast(e.routing==='lift'?'Lift powered · rail carriage paused':'Rail carriage powered · lift paused',3.5);}
+  else if(e.type==='machineStart'){audio.event('restore');toast(e.name+' powered',2.5);}
   else if(e.type==='glassCrack'){if(Math.abs(e.x-world.player.x)<W*.6){audio.noise(.09,.013,2600);audio.tone(960,.08,.007,'sine',650);}}
   else if(e.type==='glassDrop'){if(Math.abs(e.x-world.player.x)<W*.6){audio.noise(.2,.016,1400);audio.tone(210,.15,.009,'triangle',90);}}
   else if(e.type==='rockWarning'){if(Math.abs(e.x-world.player.x)<W*.6){audio.noise(.12,.009,1450);audio.tone(170,.18,.008,'triangle',110);}}
@@ -319,8 +319,8 @@ function renderRootworks(){
   ctx.drawImage(images.rail,2580-cam,79,220,42);
   ctx.restore();
  }
- ctx.strokeStyle='#b59762';ctx.lineWidth=2;for(const x of [2620,2760]){ctx.beginPath();ctx.moveTo(x-cam,120);ctx.lineTo(x-cam,lift.y-62);ctx.stroke();}
- if(im)ctx.drawImage(im,lift.x-cam,lift.y-54,180,84);
+ ctx.strokeStyle='#b59762';ctx.lineWidth=2;for(const x of [2620,2760]){ctx.beginPath();ctx.moveTo(x-cam,120);ctx.lineTo(x-cam,lift.y-47);ctx.stroke();}
+ if(im)ctx.drawImage(im,lift.x-cam,lift.y-102*lift.width/im.width,lift.width,im.height*lift.width/im.width);
  for(const e of s.plan.entities){if(e.x<cam-260||e.x>cam+W+260)continue;
  if(e.type==='seed'&&!s.seeds.has(e.label))prop('power_seed',e.x-cam,e.y-10+(prefs.reduced?0:Math.sin(s.time*2)*3),28);
  if(e.type==='checkpoint')checkpointArt(e.x-cam,e.y,s.checkpoint>=+e.label.slice(2));
@@ -380,22 +380,22 @@ function drawRootBridge(state,cam){
  ctx.save();ctx.translate(art.hinge[0]-cam,art.hinge[1]);ctx.rotate(state.bridgeAngle);ctx.scale(scale,scale);
  ctx.drawImage(img,-art.pivot[0],-art.pivot[1]);ctx.restore();
 }
-function rootTerrain(t,cam){const x=t.x-cam;if(x>W+100||x+t.width<-100)return;const im=images.rw_terrain;if(!im)return;
- // The extracted upper beam sits exactly on the collision surface. Supports remain below it.
- const tile=330,scale=tile/im.width,top=im.height*.30*scale;
- ctx.save();ctx.beginPath();ctx.rect(x,t.top_y-top,t.width,800);ctx.clip();
- for(let xx=x;xx<x+t.width;xx+=tile){ctx.drawImage(im,xx,t.top_y-top,tile,im.height*scale);if(t.collision==='solid'||t.collision==='safe_catch'){const bottom=t.top_y-top+im.height*scale;if(bottom<729){
-    // Extend the two stone piers individually. Leave the space beneath the arch open.
-    for(const [anchor,span] of [[82,66],[269,47]]){
-     const dx=xx+anchor-span/2;
-     for(let yy=bottom-6;yy<720;yy+=78)ctx.drawImage(images.dawn_decks,112,530,span*2,160,dx,yy,span,84);
-     const shade=ctx.createLinearGradient(0,bottom-6,0,bottom+62);
-     shade.addColorStop(0,'#09241c55');shade.addColorStop(1,'#143b35ee');
-     ctx.fillStyle=shade;ctx.fillRect(dx,bottom-6,span,Math.max(1,726-bottom));
-     ctx.drawImage(images.dawn_greens,192,2,230,590,dx+span*.38,bottom-20,30,78);
-    }
-   }}}
- ctx.restore();
+function rootTerrain(t,cam){
+ const x=t.x-cam;if(x>W+100||x+t.width<-100)return;
+ if(t.collision!=='solid')return RustedPlatforms.ledge(ctx,images,x,t.top_y,t.width);
+ function extend(start,bottom,k){
+  if(bottom>=728)return;
+  for(const [anchor,span] of [[146,107],[477,81]]){
+   const dx=start+(anchor-span*.5)*k,w=span*k;
+   for(let yy=bottom-12;yy<720;yy+=w*1.22)
+    ctx.drawImage(images.dawn_decks,112,530,125,160,dx,yy,w,w*1.28);
+   const shade=ctx.createLinearGradient(0,bottom-12,0,bottom+66);
+   shade.addColorStop(0,'#09241c55');shade.addColorStop(1,'#143b35ee');
+   ctx.fillStyle=shade;ctx.fillRect(dx,bottom-12,w,732-bottom);
+   ctx.drawImage(images.dawn_greens,192,2,230,590,dx+w*.32,bottom-17,27,69);
+  }
+ }
+ RustedPlatforms.bays(ctx,images.rw_terrain,x,t.top_y,t.width,103,316,32,574,extend);
 }
 
 // Cached, deterministic stonework: texture never swims with the camera or animation clock.
@@ -438,11 +438,14 @@ function floodSupportArt(x,top,width){
 }
 
 function floodTerrain(t,cam){
- const x=t.x-cam;if(x>W+40||x+t.width<-40)return;const im=images.fx_terrain;if(!im)return;
- const tile=500,h=im.height/im.width*tile;
- ctx.save();ctx.beginPath();ctx.rect(x,t.top_y-2,t.width,720-t.top_y+2);ctx.clip();
- for(let xx=x;xx<x+t.width;xx+=tile)ctx.drawImage(im,xx,t.top_y-2,tile,h);
- if(t.collision==='solid'&&t.top_y+h<720)floodSupportArt(x,t.top_y+h-3,t.width);ctx.restore();
+ const x=t.x-cam;if(x>W+40||x+t.width<-40)return;
+ if(t.collision!=='solid')return RustedPlatforms.ledge(ctx,images,x,t.top_y,t.width);
+ // Keep the water visible through each arch and continue each wet pier separately.
+ function piers(start,bottom,k){
+  if(bottom>=723)return;
+  for(const cx of [79,423,769,1120])floodSupportArt(start+(cx-48)*k,bottom-4,96*k);
+ }
+ RustedPlatforms.bays(ctx,images.fx_terrain,x,t.top_y,t.width,5,505,2,1198,piers);
 }
 function drawFloodWater(left,width,y,cam,front=false){
  const x=left-cam;if(x>W||x+width<0)return;const end=Math.min(W,x+width),start=Math.max(0,x);
@@ -456,7 +459,9 @@ function drawFloodWater(left,width,y,cam,front=false){
  ctx.strokeStyle='#c4eee1aa';ctx.lineWidth=1.4;ctx.stroke();
  // Broken reflections vary with depth under the lights. Thin foam gathers beside masonry.
  for(const bank of world.terrain){
-   for(let u=bank.x+131;u<bank.x+bank.width;u+=500){
+   if(bank.collision!=='solid')continue;
+   for(const pos of [.207,.5,.793]){
+     const u=bank.x+bank.width*pos;
      const a=u-cam;
      if(a<start-48||a>end+48||bank.top_y+54>=y)continue;
      for(let i=0;i<14;i++){
@@ -479,19 +484,19 @@ function drawFloodWater(left,width,y,cam,front=false){
  }
  ctx.restore();
 }
-let pipeWaterLayer=null;
+
 function burstPipeFX(s,cam){
- const im=images.fx_burst;if(!im)return;const h=280,w=im.width/im.height*h,cx=650-cam*.55,bottom=570;if(cx+w< -160||cx-w>W)return;
+ const im=images.fx_burst;if(!im)return;const h=280,w=im.width/im.height*h,cx=639-cam,bottom=565;if(cx+430<0||cx-w>W)return;
  const scale=h/im.height,left=cx-w/2,top=bottom-h,ox=left+366*scale,oy=top+64*scale,impact=680;
- if(!pipeWaterLayer){pipeWaterLayer=document.createElement('canvas');pipeWaterLayer.width=680;pipeWaterLayer.height=960;}
- const jet=pipeWaterLayer.getContext('2d');jet.setTransform(2,0,0,2,0,0);jet.clearRect(0,0,340,480);
- RustedWaterFX.draw(jet,50,35,impact-oy,waterClock,prefs.reduced);
- const drawJet=()=>ctx.drawImage(pipeWaterLayer,ox-50,oy-35,340,480);
- drawJet();ctx.drawImage(im,left,top,w,h);
- // The original dark cavity is opaque. Reveal the same moving water through its
- // traced interior only, while the jagged metal rim remains in front of it.
- const cavity=[[390,29],[405,20],[415,9],[415,20],[431,31],[439,33],[451,40],[440,45],[440,54],[445,61],[438,70],[425,78],[419,87],[420,95],[430,105],[423,109],[430,118],[420,116],[408,108],[396,102],[390,94],[384,85],[383,77],[376,70],[373,62],[380,58],[382,49],[389,41]];
- ctx.save();ctx.beginPath();cavity.forEach(([x,y],i)=>{if(i===0)ctx.moveTo(left+x*scale,top+y*scale);else ctx.lineTo(left+x*scale,top+y*scale);});ctx.closePath();ctx.clip();drawJet();ctx.restore();
+ ctx.drawImage(im,left,top,w,h);
+ // Mask only the torn near lip. The jet emerges from the dark bore and passes
+ // in front of the far edge, never through an outline around the whole hole.
+ const lip=[[390,29],[389,41],[382,49],[380,58],[373,62],[376,70],[383,77],[384,85],[390,94],[396,102],[408,108],[420,116],[427,129]];
+ ctx.save();ctx.beginPath();ctx.moveTo(left+390*scale,top);
+ for(const [x,y] of lip)ctx.lineTo(left+x*scale,top+y*scale);
+ ctx.lineTo(ox-42,oy+112);ctx.lineTo(ox-42,720);ctx.lineTo(ox+430,720);ctx.lineTo(ox+430,top);ctx.closePath();ctx.clip();
+ RustedWaterFX.draw(ctx,ox,oy,impact-oy,waterClock,prefs.reduced);
+ ctx.restore();
 }
 function basinWall(boundary,top,waterY,cam,leftSide){
  const im=images.fx_terrain,x=boundary-cam;if(!im||x< -50||x>W+50)return;
@@ -587,8 +592,15 @@ function renderArboretum(){
   else if(e.type==='bloom'){
    const ready=!(s.bloomCooldown[e.label]>0);ctx.save();if(!ready)ctx.filter='saturate(.25) brightness(.7)';prop('sky_bloom',e.x-cam,e.y,53,ready?1:.65);ctx.restore();
    if(ready)rootLamp(e.x-cam,e.y-32,'#b9fff0',2+Math.sin(s.time*2)*.3);
-  }else if(e.type==='routeControl'){prop('arb_switch',e.x-cam,e.y,73);rootLamp(e.x-cam,e.y-57,s.routing==='lift'?'#a2e6df':'#eacc8c',3);}
-  else if(e.type==='clockControl'){prop('power_socket',e.x-cam,e.y,70);if(s.clockOn)rootLamp(e.x-cam,e.y-45,'#a0f4cd',4);}
+  }else if(e.type==='machine'){
+   const on=s.power[e.key],x=e.x-cam;
+   ctx.save();if(!on)ctx.filter='saturate(.45) brightness(.78)';
+   prop('arb_switch',x,e.y,73);ctx.restore();
+   if(on)rootLamp(x,e.y-57,'#89ffe5',5);
+   ctx.save();ctx.textAlign='center';ctx.font='15px YardCondensed,sans-serif';
+   ctx.shadowColor='#061910';ctx.shadowBlur=5;ctx.fillStyle=on?'#a2ffe5':'#ffe6a2';
+   ctx.fillText(e.label.toUpperCase()+(on?'  ·  ON':'  ·  OFF'),x,e.y-84);ctx.restore();
+  }else if(e.type==='clockControl'){prop('power_socket',e.x-cam,e.y,70);if(s.clockOn)rootLamp(e.x-cam,e.y-45,'#a0f4cd',4);}
   else if(e.type==='exit')prop('sky_exit',e.x-cam,e.y,185,s.clockOn?1:.8);
  }
  drawLivingActors(s,cam);
@@ -598,7 +610,7 @@ function renderArboretum(){
   ctx.save();ctx.globalAlpha=fade;const g=ctx.createRadialGradient(p.x-cam-10,p.y-45,3,p.x-cam,p.y-33,46);g.addColorStop(0,'#eafff02a');g.addColorStop(.8,'#8eeed91a');g.addColorStop(1,'#c7fff299');ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(p.x-cam,p.y-33,35,44,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#c7fff2';ctx.lineWidth=1.4;ctx.stroke();ctx.restore();
   ctx.fillStyle='#173f3dc9';ctx.fillRect(p.x-cam-23,p.y-88,46,4);ctx.fillStyle='#9ff3e1';ctx.fillRect(p.x-cam-23,p.y-88,46*s.shieldTime/6,4);
  }
- chapterNote(s.shieldTime>0?`SHIELD · ${s.shieldTime.toFixed(1)}s · ONE HIT`:`POWER · ${s.routing==='lift'?'LIFT':'RAIL CARRIAGE'}`);
+ chapterNote(s.shieldTime>0?`SHIELD · ${s.shieldTime.toFixed(1)}s · ONE HIT`:`MACHINES STARTED · ${Object.values(s.power).filter(Boolean).length} / 3`);
  for(const q of particles){ctx.globalAlpha=Math.max(0,q.life);ctx.fillStyle=q.color;ctx.fillRect(q.x-cam,q.y,3,3);}ctx.globalAlpha=1;
 }
 
@@ -678,7 +690,7 @@ function updateHUD(){
  if(!world||screen==='menu'||(screen==='settings'&&settingsReturn==='menu'))return;const p=world.player,cache=p.hp+'|'+world.seeds.size;
  if(cache!==hudCache){$('energy').innerHTML=Array.from({length:3},(_,i)=>`<span class="energy-cell ${i>=p.hp?'empty':''}"></span>`).join('');$('energy').setAttribute('aria-label',`${p.hp} of 3 energy`);$('seedCount').innerHTML=world.seeds.size+' <small>/ 3</small>';hudCache=cache;}
  $('routeProgress').style.width=(world.boss?100:clamp(p.x/world.plan.world.width*100,0,100))+'%';
- const objective=world.plan.chapter>=9?world.objective:world.plan.chapter===8?(world.gateOn?'The Cairnkeeper grants passage · enter the gate':world.quarryOn?'Climb the stairs · speak to the Cairnkeeper':world.seeds.size===3?'Light the keeper beacon below the stairs':`Explore Stonewake · ${world.seeds.size}/3 power seeds`):world.plan.chapter===7?(world.magnetOn?'Reach the onward passage':world.seeds.size===3?'Restore the magnetic core':p.x>4600&&p.x<5430?world.liftOn?'Ride the freight lift · jump to the upper landing':'Power the freight lift at its switch':`Explore the cathedral · ${world.seeds.size}/3 power seeds`):world.plan.chapter===6?(world.eyeOn?'Reach the onward passage':world.seeds.size===3?'Power and align the Watching Eye':`Explore Stormglass · ${world.seeds.size}/3 power seeds`):world.plan.chapter===5?(world.clockOn?'Reach the onward passage':world.seeds.size===3?'Synchronise the botanical clock':p.x<2540?(world.routing==='carriage'?'Board the rail carriage · cross the gap':'Route power back to the rail carriage'):p.x<4010?(world.routing==='lift'?'Ride the lift to the upper landing':'Route power to the lift at the east switch'):`Explore the arboretum · ${world.seeds.size}/3 power seeds`):world.plan.chapter===4?(world.canopyOn?'Reach the greenhouse gate':world.seeds.size===3?'Restore the garden irrigation':`Explore Sky Gardens · ${world.seeds.size}/3 power seeds`):world.plan.chapter===3?(world.sluiceOn?'Reach the canopy passage':world.seeds.size===3?'Restore the exchange sluice':p.x<1800?'Cross the broken transit platforms':p.x<2820?(world.raised[0]?'Ride the float to the upper platform':'Fill the first basin · raise its float'):p.x>4380&&p.x<5420?(world.raised[1]?'Ride the second float · reach the far bank':'Fill the second basin · raise its float'):`Recover power seeds · ${world.seeds.size}/3`):world.plan.chapter===2?(world.pumpOn?'Reach the exchange passage':world.seeds.size===3?'Restore the root pump':world.bridgeMotion&&p.x<2300?(world.routing==='bridge'?'Lowering the root bridge…':'Raising the root bridge…'):p.x<1920?(world.routing==='lift'?'Find the switch · lower the root bridge':'Cross the lowered root bridge'):p.x<2300?'Route power to the freight lift':p.x<3200?'Power the lift · ride to the upper landing':`Restore the pump · ${world.seeds.size}/3 power seeds`):world.powered?'Reach the old exit hatch':world.seeds.size===3?'Find the socket · restore the crossing':`Find the power seeds · ${world.seeds.size}/3`;
+ const objective=world.plan.chapter>=9?world.objective:world.plan.chapter===8?(world.gateOn?'The Cairnkeeper grants passage · enter the gate':world.quarryOn?'Climb the stairs · speak to the Cairnkeeper':world.seeds.size===3?'Light the keeper beacon below the stairs':`Explore Stonewake · ${world.seeds.size}/3 power seeds`):world.plan.chapter===7?(world.magnetOn?'Reach the onward passage':world.seeds.size===3?'Restore the magnetic core':p.x>4600&&p.x<5430?world.liftOn?'Ride the freight lift · jump to the upper landing':'Power the freight lift at its switch':`Explore the cathedral · ${world.seeds.size}/3 power seeds`):world.plan.chapter===6?(world.eyeOn?'Reach the onward passage':world.seeds.size===3?'Power and align the Watching Eye':`Explore Stormglass · ${world.seeds.size}/3 power seeds`):world.plan.chapter===5?world.objective:world.plan.chapter===4?(world.canopyOn?'Reach the greenhouse gate':world.seeds.size===3?'Restore the garden irrigation':`Explore Sky Gardens · ${world.seeds.size}/3 power seeds`):world.plan.chapter===3?(world.sluiceOn?'Reach the canopy passage':world.seeds.size===3?'Restore the exchange sluice':p.x<1800?'Cross the broken transit platforms':p.x<2820?(world.raised[0]?'Ride the float to the upper platform':'Fill the first basin · raise its float'):p.x>4380&&p.x<5420?(world.raised[1]?'Ride the second float · reach the far bank':'Fill the second basin · raise its float'):`Recover power seeds · ${world.seeds.size}/3`):world.plan.chapter===2?(world.pumpOn?'Reach the exchange passage':world.seeds.size===3?'Restore the root pump':world.bridgeMotion&&p.x<2300?(world.routing==='bridge'?'Lowering the root bridge…':'Raising the root bridge…'):p.x<1920?(world.routing==='lift'?'Find the switch · lower the root bridge':'Cross the lowered root bridge'):p.x<2300?'Route power to the freight lift':p.x<3200?'Power the lift · ride to the upper landing':`Restore the pump · ${world.seeds.size}/3 power seeds`):world.powered?'Reach the old exit hatch':world.seeds.size===3?'Find the socket · restore the crossing':`Find the power seeds · ${world.seeds.size}/3`;
  const rule=P.levels[(world.plan.chapter||1)-1],target=P.clean(world)&&world.time<=rule.three+1e-7?`3★ ≤ ${P.clock(rule.three)}`:world.time<=rule.two+1e-7?`2★ ≤ ${P.clock(rule.two)}`:'1★ · finish';$('runRating').title=world.ratingEligible===false?'Replay from the entrance for a clean three-star attempt; earlier damage was not recorded.':`${world.damageTaken} damage · ${world.deaths} deaths`;const ratingText=`${P.clock(world.time)} · ${target}`;if($('runRating').textContent!==ratingText)$('runRating').textContent=ratingText;
  if($('objectiveText').textContent!==objective)$('objectiveText').textContent=objective;
  const item=screen==='play'&&!p.dead?world.interaction():null;

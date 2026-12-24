@@ -60,8 +60,7 @@ function colossus(ctx,images,time,reduced,powered){
  if(!reduced)for(let i=0;i<7;i++){const age=(t*.37+i*.173)%1;ctx.globalAlpha=Math.sin(age*Math.PI)*.6;ctx.fillStyle='#ffcb70';ctx.beginPath();ctx.arc(872+i*8+Math.sin(age*7+i)*3,254-age*44,.65,0,Math.PI*2);ctx.fill();}
  ctx.restore();
 }
-function rockDeck(ctx,images,x,y,width){const im=images.sw_platform;if(!im)return;const tile=Math.min(330,width),scale=tile/im.width;
- ctx.save();ctx.beginPath();ctx.rect(x,y-39*scale,width,720);ctx.clip();for(let xx=x;xx<x+width;xx+=tile)ctx.drawImage(im,xx,y-39*scale,tile,im.height*scale);ctx.restore();}
+function rockDeck(ctx,images,x,y,width){const im=images.sw_platform;if(!im)return;root.RustedPlatforms.bays(ctx,im,x,y,width,39,327,11,465);}
 function boulder(ctx,s,r,images,reduced){const x=r.x-s.camera,im=images.sw_platform;if(!im)return;
  if(r.state!=='smashed')rockDeck(ctx,images,x,r.top_y,r.width);
  else if(r.impactAge<1.2){const age=r.impactAge,w=im.width/3,scale=r.width/im.width;

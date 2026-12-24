@@ -120,58 +120,100 @@ function roof(g,x,y,w,c='#c77b26'){
  g.fillStyle='#ffe596';g.fillRect(x,y,w,2);
  for(let u=x+6;u<x+w;u+=18)oval(g,u,y+5,1.3,1.3,'#512f27')
 }
+// The train has a fixed rail height. Add full picture windows and courses
+// of steel below them instead of squeezing the body to reach the tracks.
+function coach(g,art,w,h,speed){
+ const rows=h>w*.7?2:1;
+ const cols=Math.ceil((282*rows*w/(h-39)-109)/227);
+ const k=w/(109+cols*227),body=282*rows*k;
+ const r=min(32,(h-body)*.42,w*.057);
+ // Exposed riveted cross members and paired bogies hang under the sill.
+ g.fillStyle='#271b18';g.fillRect(12,body-3,w-24,h-body-r-1);
+ const nr=max(1,Math.ceil((h-body-r)/21));
+ for(let j=1;j<=nr;j++)line(g,13,body-3+j*(h-body-r-3)/nr,w-13,body-3+j*(h-body-r-3)/nr,3,'#86552c');
+ for(const x of [w*.22,w*.78]){
+  for(let d of [-1,1]){
+   line(g,x+d*2*r,body-4,x,h-r,11,'#3b2a20');
+   line(g,x+d*2*r,body-4,x,h-r,4,'#ab7b46')
+  }
+  const sc=r/41;
+  segment(g,art,107,386,249,84,x-124*sc,h-83*sc,249*sc,84*sc);
+  for(const d of [-1,1]){
+   const cx=x+d*56*sc,cy=h-44*sc;
+   oval(g,cx+sc*23*cos(speed),cy+sc*23*sin(speed),sc*3,sc*3,'#ebb66b')
+  }
+ }
+ const ins=min((h-body-r+2)/124,w*.00097);
+ segment(g,art,948,259,493,124,(w-493*ins)*.5,body-2,493*ins,124*ins);
+ for(let j=0;j<rows;j++){
+  const top=j*282*k;
+  const part=(src,n,offset)=>segment(g,art,src,102,n,283,offset*k,top,n*k,283*k);
+  part(49,58,-4);
+  for(let i=0;i<cols;i++)part(105+(i%3)*227,228,52+i*227);
+  part(786,60,52+cols*227);
+ }
+}
 function carriage(g,a,s,im,t,reduced){
  const x=a.x-s.camera,y=a.top_y,w=a.width,h=690-y,art=im.express_cars;
  g.save();g.translate(x,y);
  if(a.kind==='shelf'){
-  segment(g,art,50,103,795,45,0,0,w,14);
+  roof(g,0,0,w);
   for(let u of [13,w-13]){line(g,u,14,u,61,3,'#503536');line(g,u,60,w/2,12,3,'#ae7036');oval(g,u,61,5,5,'#ffe797')}
   g.restore();return
  }
  const fall=max(0,a.drop-.42,(s.collapse-a.x-w)/201);
  if(fall>0){g.translate(w*.5,fall*fall*1080);g.rotate((a.x%3-1||1)*fall*.62);g.translate(-w*.5,0)}
  if(a.kind==='engine'){
-   segment(g,art,36,540,729,430,-5,-2,w+9,h+4);
-   for(let u=10;u<w-80;u+=65){
-   line(g,u,5,u,71,8,'#462426');line(g,u,6,u,70,3,'#ae773b');line(g,u,5,u+27,33,4,'#85562e')
-   }
-   segment(g,art,54,102,786,41,0,0,w,17);steam(g,w*.68,-3,t,1.4);
-   for(const u of [244,413])wheel(g,w*u/729,h*.811,h*.137,t*9)
+   const scale=h/420,tail=w-716*scale;
+   coach(g,art,tail,h,t*9);
+   segment(g,art,34,539,728,427,tail,-1,728*scale,427*scale);
+   roof(g,tail,0,w-tail);
+   steam(g,tail+492*scale,-3,t,1.4);
+   for(const u of [244,413])wheel(g,tail+u*scale,h*.811,h*.137,t*9)
    const offset=14*sin(t*9);
-   line(g,w*.335+offset,h*.81-12*cos(t*9),w*.66,h*.79,8,'#502c1a');
-   line(g,w*.335+offset,h*.81-12*cos(t*9),w*.66,h*.79,4,'#ffd07b');
-   glow(g,w*.88,h*.445,58,'#ffae47',.53)
- }else if(a.kind==='spring'){
-   const c=sin(PI*a.compress/.28)*15;
-   segment(g,art,907,260,580,205,-w*.055,10+c,w*1.11,h-8-c);
-   segment(g,art,934,224,526,41,0,c,w,19);
+   for(const [size,c] of [[8,'#502c1a'],[4,'#ffd07b']])
+    line(g,tail+244*scale+offset,h*.81-12*cos(t*9),tail+460*scale,h*.79,size,c);
+   glow(g,tail+630*scale,h*.445,58,'#ffae47',.53)
+ }else if(a.kind==='spring'||a.kind==='shuttle'){
+   const c=a.kind==='spring'?sin(PI*a.compress/.28)*15:0;
+   const scale=w/518,offset=h-239*scale;
+   segment(g,art,904,224,584,247,-31*scale,offset,584*scale,247*scale);
+   for(let u of [w*.22,w*.78]){
+    const turns=max(3,Math.round(offset/11));
+    for(let j=0;j<turns;j++){
+     const y1=c+(offset-c)*j/turns,y2=c+(offset-c)*(j+1)/turns;
+     line(g,u-14,y1,u+14,y2,6,'#392323');line(g,u-14,y1,u+14,y2,3,'#c78133');
+     line(g,u+14,y2,u-14,y2,6,'#422322');line(g,u+14,y2,u-14,y2,3,'#f9bf59')
+    }
+   }
+   roof(g,0,c,w);
    for(let i=-1;i<2;i++){
-    let u=w*.5+31*i;line(g,u-10,c+13,u,c+4,5,'#1a625f');line(g,u,c+4,u+10,c+13,5,'#1a625f');
+    let u=w*.5+31*i;line(g,u-10,c+11,u,c+2,4,'#65fff6');line(g,u,c+2,u+10,c+11,4,'#65fff6');
     glow(g,u,c-9,19,'#68ffe3',.6)
    }
- }else if(a.kind==='break'||a.kind==='shuttle'){
-   const k=a.kind==='shuttle';
-   if(k){
-    segment(g,art,930,242,531,223,0,82,w,h-82)
-    segment(g,art,40,102,807,36,0,78,w,12)
-    segment(g,art,940,225,514,240,0,0,w,88);
-    line(g,0,0,w,0,5,'#68f9ed')
-   }else{
-    segment(g,art,827,638,121,243,1,20,w*.22,h-53)
-    segment(g,art,1000,635,292,228,w*.216,20,w*.57,h-53)
-    segment(g,art,1360,638,116,243,w*.78,20,w*.22,h-53)
-    segment(g,art,810,605,339,95,0,0,w,36);
-    segment(g,art,845,867,210,97,0,h-53,w,53);
+ }else if(a.kind==='break'){
+    const k=w/339,under=h-99*k;
+    // Join at the painted vertical girders so the vent has two finished ends.
+    const span=under-89*k,count=Math.ceil(span/(191*k));
+    for(let i=0;i<count;i++){
+     const y=89*k+span*i/count,scale=span/count/191,frame=(w-225*scale)*.5;
+     segment(g,art,1039,690,225,191,frame,y-1,225*scale,191*scale+1);
+     for(let side of [-1,1]){
+      g.save();g.translate(side<0?0:w,0);g.scale(-side,1);
+      const sw=frame/scale;
+      segment(g,art,829,690,sw,191,0,y-1,frame+.4,191*scale+1);
+      g.restore()
+     }
+    }
+    segment(g,art,812,605,170,88,0,0,170*k,88*k);
+    segment(g,art,1321,605,170,88,169*k,0,170*k,88*k);
+    segment(g,art,831,858,220,105,0,under-5*k,220*k,105*k);
+    segment(g,art,1350,858,120,105,219*k,under-5*k,120*k,105*k);
     const danger=a.drop>0;
     for(const xx of [11,w-11]){glow(g,xx,7,danger?30:15,'#ff3b14',danger?.86:.4);oval(g,xx,7,4,4,danger?'#fffaba':'#ff5a23')}
     if(danger){g.fillStyle='#ff5f35';g.fillRect(0,-4,w*clamp(1-a.drop/.42),4)}
-   }
  }else{
-   // Preserve the painted window bays and round wheels on taller double-deck coaches.
-   const ch=h>w*.48?h*.55:h,extra=h-ch;
-   if(extra>0)segment(g,art,57,102,782,276,0,0,w,extra+15);
-   segment(g,art,32,101,830,368,-w*.025,extra-1,w*1.05,ch+2);
-   for(let u of [0.168,.304,.703,.842])wheel(g,w*u,h-.129*ch,ch*.087,t*(reduced?2:12))
+   coach(g,art,w,h,t*(reduced?2:12));
    for(let j=0;j<2;j++){
     let u=j?w-15:7;
     g.save();g.translate(u,-1);g.rotate(-.08+.05*sin(t*3+x*.002));g.drawImage(im.dawn_greens,608,575,502,427,-12,-25,35,30);g.restore()
