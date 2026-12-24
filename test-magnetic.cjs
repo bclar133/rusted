@@ -20,7 +20,25 @@ test('Two shields sit on optional high ledges, are reachable and absorb exactly 
 test('Core requires three seeds and explicit interaction, with a separate exit',()=>{const w=new MagneticWorld();w.enemies=[];Object.assign(w.player,{x:10600,y:520});w.interact();assert(!w.magnetOn);w.seeds=new Set(['1','2','3']);w.interact();assert(w.magnetOn);assert(!w.completed);w.player.x=10860;w.interact();assert(w.completed);assert.equal(P.rate(7,w.snapshot()),3);});
 test('All enemy kinds can be stomped to defeat and stop damaging after death',()=>{for(const kind of ['crawler','drone','fox','hauler']){const w=new MagneticWorld(),e=w.enemies.find(e=>e.kind===kind);const hp=e.hp;for(let i=0;i<hp;i++){Object.assign(w.player,{x:e.x,y:e.y-e.h+1,vy:200,dead:false});w.updateEnemy(e,1/120,e.y-e.h-8);}assert(e.dead,kind);const health=w.player.hp;Object.assign(w.player,{x:e.x,y:e.y,invuln:0});for(let i=0;i<160;i++)w.updateEnemy(e,1/120,w.player.y);assert.equal(w.player.hp,health);assert(e.defeatTime>1.2);}});
 const box={window:{}};vm.runInNewContext(fs.readFileSync('dist/magnetic-fx.js','utf8'),box);const fx=box.window.RustedMagneticFX;
-test('Background lifts oppose their counterweights, differ in phase, preserve bounds and freeze on pause',()=>{for(let i=0;i<6;i++)for(let t=0;t<10;t+=.1){const a=fx.liftPose(t,i),b=fx.liftPose(t+.1,i);assert(Math.abs((b.y-a.y)+(b.weightY-a.weightY))<1e-9);assert(a.y>70&&a.y<400);assert.deepEqual(fx.liftPose(t,i),fx.liftPose(t,i));}assert.notEqual(fx.liftPose(2,0).y,fx.liftPose(2,1).y);assert.notDeepEqual(fx.liftPose(2,0,true),fx.liftPose(3,0,true));});
+test('Background lifts oppose their return cages, differ in phase, preserve bounds and freeze on pause',()=>{for(let i=0;i<6;i++)for(let t=0;t<10;t+=.1){const a=fx.liftPose(t,i),b=fx.liftPose(t+.1,i);assert(Math.abs((b.y-a.y)+(b.weightY-a.weightY))<1e-9);assert(a.y>70&&a.y<400);assert.deepEqual(fx.liftPose(t,i),fx.liftPose(t,i));}assert.notEqual(fx.liftPose(2,0).y,fx.liftPose(2,1).y);assert.notDeepEqual(fx.liftPose(2,0,true),fx.liftPose(3,0,true));});
+test('Every background shaft draws a full empty and occupied cage with centred chains',()=>{
+ const mag_empty={width:303,height:522},mag_occupied={...mag_empty},mag_pulley={};
+ for(const reduced of [false,true])for(const time of [0,2.5,5,7.5]){
+  const cages=[],chains=[];
+  const ctx=new Proxy({drawImage(im,...args){if(im!==mag_pulley)cages.push([im,...args]);},
+   moveTo(x,y){if(y===48)chains.push(x);},fillRect(){assert.fail('solid counterweight');}},
+   {get:(obj,key)=>obj[key]||(()=>{})});
+  fx.lifts(ctx,{camera:0,time},{mag_empty,mag_occupied,mag_pulley},1700,reduced);
+  assert.equal(cages.length,8);
+  cages.forEach(([im,x,y,w,h],i)=>{
+   assert.equal(chains[i],x+w/2);assert.equal(h,w*522/303);
+   assert(im===mag_empty||im===mag_occupied);
+   assert.notEqual(im,cages[i^1][0]);
+   const pose=fx.liftPose(time,i>>1,reduced);
+   assert.equal(y,i%2?pose.weightY:pose.y);
+  });
+ }
+});
 test('Rigid spring pieces retain size while only the coil compresses',()=>{const calls=[],ctx={drawImage(...a){calls.push(a);}},images={mag_base:{},mag_coil:{},mag_tread:{}};fx.spring(ctx,{x:0,width:140,restY:560,y:560},0,images);const a=calls.splice(0);fx.spring(ctx,{x:0,width:140,restY:560,y:572},0,images);assert.deepEqual(a[1].slice(3),calls[1].slice(3));assert.deepEqual(a[2].slice(3),calls[2].slice(3));assert.notEqual(a[0][4],calls[0][4]);});
 test('Complete route crosses every spring and lift, collects seeds and checkpoints, without free shields',()=>{const w=new MagneticWorld();w.enemies=[];traverse(w);assert(w.completed);assert.equal(w.deaths,0);assert.equal(w.checkpoint,3);assert.equal(w.seeds.size,3);assert.equal(w.events.filter(e=>e.type==='springLaunch').length,4);assert.equal(w.events.filter(e=>e.type==='shieldBloom').length,0);});
 test('A controller-driven clean completion with all 18 enemies needs no shield bloom and earns three stars',()=>{const w=new MagneticWorld();w.bloomCooldown={MAG_BLOOM1:9999,MAG_BLOOM2:9999};traverse(w,true);assert(w.completed,JSON.stringify(w.player));assert.equal(w.deaths,0);assert.equal(w.damageTaken,0);assert.equal(w.checkpoint,3);assert.equal(w.events.filter(e=>e.type==='springLaunch').length,4);assert.equal(w.events.filter(e=>e.type==='shieldBloom').length,0);assert.equal(P.rate(7,w.snapshot()),3);assert(w.time<P.levels[6].three);});

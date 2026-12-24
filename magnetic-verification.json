@@ -12,7 +12,8 @@
     "Two shields sit on optional high ledges, are reachable and absorb exactly one hit",
     "Core requires three seeds and explicit interaction, with a separate exit",
     "All enemy kinds can be stomped to defeat and stop damaging after death",
-    "Background lifts oppose their counterweights, differ in phase, preserve bounds and freeze on pause",
+    "Background lifts oppose their return cages, differ in phase, preserve bounds and freeze on pause",
+    "Every background shaft draws a full empty and occupied cage with centred chains",
     "Rigid spring pieces retain size while only the coil compresses",
     "Complete route crosses every spring and lift, collects seeds and checkpoints, without free shields",
     "A controller-driven clean completion with all 18 enemies needs no shield bloom and earns three stars"
