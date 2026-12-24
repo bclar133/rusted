@@ -4,22 +4,32 @@
 function liftPose(time,i,reduced=false){const phase=i*1.7,t=time*(reduced?.55:1),wave=Math.sin(t*Math.PI/5+phase);return {y:200+(i%3)*38+(reduced?68:112)*wave,weightY:320-(reduced?68:112)*wave,angle:-(reduced?68:112)*wave/19};}
 function chain(ctx,x,top,bottom){ctx.strokeStyle='#81785a';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x,top);ctx.lineTo(x,bottom);ctx.stroke();ctx.lineWidth=1;for(let y=top+((bottom-top)%11+11)%11;y<bottom;y+=11){ctx.strokeStyle='#b7a575';ctx.strokeRect(x-1.5,y,3,7);}}
 function lifts(ctx,s,images,W,reduced){
+ // Two cages on one continuous chain. The return cage balances the first.
  const period=1700,offset=s.camera*.14;
- for(let base=-((offset%period)+period)%period-period;base<W;base+=period)for(let i=0;i<6;i++){
-  const size=[86,61,115,72,96,66][i],x=base+150+i*255,p=liftPose(s.time,i,reduced),cage=images[i%3===1?'mag_empty':'mag_occupied'];if(x>W+size||x+size<0||!cage)continue;
-  const opacity=[.55,.35,.82,.4,.66,.36][i],h=cage.height/cage.width*size;
-  ctx.save();ctx.globalAlpha=opacity;ctx.strokeStyle='#6c8174';ctx.lineWidth=3;
-  for(const xx of [x-6,x+size+6]){ctx.beginPath();ctx.moveTo(xx,35);ctx.lineTo(xx,710);ctx.stroke();}
-  const axle=x+size/2+19,returnAxle=x+size+5;
-  chain(ctx,axle-19,48,p.y);chain(ctx,returnAxle+19,48,p.weightY);
-  ctx.strokeStyle='#655743';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(axle,29);ctx.lineTo(returnAxle,29);ctx.stroke();
-  ctx.fillStyle='#64624b';ctx.fillRect(x+size+13,p.weightY,22,43);ctx.strokeStyle='#ac986b';ctx.strokeRect(x+size+13,p.weightY,22,43);
-  for(let y=8;y<43;y+=9){ctx.beginPath();ctx.moveTo(x+size+14,p.weightY+y);ctx.lineTo(x+size+34,p.weightY+y);ctx.stroke();}
-  if(images.mag_pulley)for(const cx of [axle,returnAxle]){
-   ctx.save();ctx.translate(cx,48);ctx.rotate(p.angle);ctx.drawImage(images.mag_pulley,-23,-23,46,46);ctx.restore();
+ const pairs=[[106,84,.58],[349,60,.36],[531,103,.69],[1115,73,.46]];
+ for(let base=-((offset%period)+period)%period-period;base<W;base+=period){
+  for(const [i,[start,size,opacity]] of pairs.entries()){
+   const x=base+start,other=x+size+22;
+   if(x>W+8||other+size+8<0)continue;
+   const p=liftPose(s.time,i,reduced),left=x+size/2,right=other+size/2;
+   const axle=left+19,returnAxle=right-19;
+   ctx.save();ctx.globalAlpha=opacity;
+   ctx.strokeStyle='#6c8174';ctx.lineWidth=2;
+   for(const xx of [x-6,x+size+11,other+size+6]){
+    ctx.beginPath();ctx.moveTo(xx,35);ctx.lineTo(xx,710);ctx.stroke();
+   }
+   chain(ctx,left,48,p.y);chain(ctx,right,48,p.weightY);
+   ctx.strokeStyle='#655743';ctx.lineWidth=3;
+   ctx.beginPath();ctx.moveTo(axle,29);ctx.lineTo(returnAxle,29);ctx.stroke();
+   for(const cx of [axle,returnAxle]){
+    ctx.save();ctx.translate(cx,48);ctx.rotate(p.angle);ctx.drawImage(images.mag_pulley,-23,-23,46,46);ctx.restore();
+   }
+   const empty=images.mag_empty,occupied=images.mag_occupied;
+   const first=i%2?empty:occupied,second=i%2?occupied:empty;
+   ctx.drawImage(first,x,p.y,size,size*first.height/first.width);
+   ctx.drawImage(second,other,p.weightY,size,size*second.height/second.width);
+   ctx.restore();
   }
-  if(images.dawn_decks)ctx.drawImage(images.dawn_decks,374,505,108,190,x+size+12,p.weightY-1,24,45);
-  ctx.drawImage(cage,x,p.y,size,h);ctx.restore();
  }
 }
 function spring(ctx,s,cam,images){const x=s.x-cam,w=s.width,rest=s.restY,bottom=rest+58,plate=12,top=s.y;
