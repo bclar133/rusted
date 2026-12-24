@@ -30,8 +30,8 @@ function spring(ctx,s,cam,images){const x=s.x-cam,w=s.width,rest=s.restY,bottom=
  ctx.drawImage(images.mag_tread,x+3,top,w-6,plate);
 }
 function terrain(ctx,p,cam,images,art,W){const x=p.x-cam,im=images.obs_terrain;if(!im||x>W+100||x+p.width< -100)return;
- const tile=640,scale=tile/im.width,dy=art.stormglass.terrainDeck*scale;
- ctx.save();ctx.beginPath();ctx.rect(x,p.top_y-dy,p.width,650);ctx.clip();for(let xx=x;xx<x+p.width;xx+=tile)ctx.drawImage(im,xx,p.top_y-dy,tile,im.height*scale);
+ if(p.collision==='optional_one_way')return root.RustedPlatforms.ledge(ctx,images,x,p.top_y,p.width);
+ ctx.save();root.RustedPlatforms.bays(ctx,im,x,p.top_y,p.width,art.stormglass.terrainDeck,562,9,1191);
  if(images.dawn_decks&&p.collision==='solid'){
    for(let dx=26;dx<p.width-45;dx+=175){
     ctx.drawImage(images.dawn_decks,326,469,184,226,x+dx,p.top_y+15,43,55);

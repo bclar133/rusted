@@ -41,6 +41,7 @@ node test-magnetic.cjs
 node test-stonewake.cjs
 node test-express.cjs
 node test-heart.cjs
+node test-crossings.cjs
 node test-progression.cjs
 node test-loading.cjs
 ```
@@ -63,11 +64,13 @@ The artwork and game source are included for this project. The bundled font's li
 
 Sky Gardens adds ten enemies, animated waterfalls and a drifting Garden Keeper airship. Three rare cyan shield blooms on optional high platforms protect for six seconds or one hit and regrow after fourteen seconds. See `SKY_GARDENS.md`.
 
-Clockwork Arboretum adds animated botanical clock machinery, power-routed carriages and a lift, twelve enemies and two high shield detours. See `CLOCKWORK_ARBORETUM.md`.
+Clockwork Arboretum adds animated botanical clock machinery, independently switched carriages and a lift, twelve enemies and two high shield detours. See `CLOCKWORK_ARBORETUM.md`.
+
+Each of the three machines starts parked. Press **E** at its own switch to start it. Once started it stays powered for that run, including after a checkpoint reload.
 
 The Waking Yard opens in a sunlit depot with an anticlockwise turbine inside a fixed housing. The articulated player and chapter-specific artwork run on the game clock. See `WAKING_YARD_TURBINE.md`.
 
-Stormglass Observatory introduces short precision jumps on glass panels that fall 0.4 seconds after contact, sixteen enemies, two high shield detours and the tilting Watching Eye telescope. See `STORMGLASS.md` for behaviour and validation scope.
+Stormglass Observatory introduces short precision jumps on glass panels that fall 0.4 seconds after contact and stay gone until a death respawn or a new run, sixteen enemies, two high shield detours and the tilting Watching Eye telescope. See `STORMGLASS.md` for behaviour and validation scope.
 
 The main menu has a ten-region snaking progression map. Each completion earns 1–3 stars for time, damage and deaths; best stars persist across replays. Targets appear on the selected map node and the active run clock. See `PROGRESSION.md` for initial targets, save migration and rating rules.
 

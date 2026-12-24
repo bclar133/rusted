@@ -18,6 +18,10 @@ test('Steam vent gives a warning before damage, with safe cooldown',()=>{const w
 test('Moth telegraphs a three-pulse attack then recovers',()=>{const w=new RootWorld();const e=w.enemies.find(e=>e.kind==='moth');Object.assign(w.player,{x:3890,y:500});e.cooldown=0;w.updateEnemy(e,1/120,500);assert.equal(e.state,'windup');for(let i=0;i<80;i++)w.updateEnemy(e,1/120,500);assert.equal(w.projectiles.length,0);for(let i=0;i<45;i++)w.updateEnemy(e,1/120,500);assert.equal(w.projectiles.length,3);assert(['strike','recover'].includes(e.state));});
 test('Hauler warning and recovery are longer than the active strike',()=>{const w=new RootWorld();const e=w.enemies.find(e=>e.kind==='hauler');Object.assign(w.player,{x:5360,y:560});e.cooldown=0;w.updateEnemy(e,1/120,560);assert.equal(e.state,'windup');for(let i=0;i<100;i++)w.updateEnemy(e,1/120,560);assert.equal(e.state,'windup');for(let i=0;i<50;i++)w.updateEnemy(e,1/120,560);assert.equal(e.state,'strike');for(let i=0;i<40;i++)w.updateEnemy(e,1/120,560);assert.equal(e.state,'recover');});
 test('Pump and chapter completion require all seeds and explicit interaction',()=>{const w=new RootWorld();Object.assign(w.player,{x:6320,y:560});w.interact();assert(!w.pumpOn);w.seeds=new Set(['1','2','3']);w.interact();assert(w.pumpOn);w.player.x=6500;w.interact();assert(w.completed);});
+test('Opening is clear below the first jump',()=>{
+ const w=new RootWorld();assert(!w.surfaces().some(t=>t.x<720&&t.x+t.width>620));
+ step(w,330,{right:true});assert.equal(w.deaths,1);
+});
 // Controller-driven route: no teleporting; waits and jumps use the actual physics.
 test('Full Rootworks traversal completes with three seeds, three checkpoints and no deaths',()=>{
  const w=new RootWorld();let lastJump=-10;

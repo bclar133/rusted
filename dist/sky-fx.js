@@ -63,9 +63,7 @@ function environment(ctx,s,images,W,reduced){
  }
  for(const p of s.terrain){
   const x=p.x-cam;if(x>W+40||x+p.width< -40)continue;const im=images.sky_terrain;if(!im)continue;
-  // Uniformly scale one illustrated piece to the platform width; collision meets the ivory deck.
-  const scale=p.width/im.width,top=70*scale;
-  ctx.drawImage(im,x,p.top_y-top,p.width,im.height*scale);
+  root.RustedPlatforms.bays(ctx,im,x,p.top_y,p.width,70,448);
   // Fine wind-blown vines add movement without obscuring platform edges.
   ctx.save();for(let i=0;i<p.width;i+=105){const sway=Math.sin(time*1.3+p.x+i)*(reduced?1:4),vx=x+i+12,vy=p.top_y+18;
    ctx.strokeStyle='#64744c';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(vx,vy);ctx.quadraticCurveTo(vx+sway,vy+24,vx+sway*1.5,vy+47);ctx.stroke();

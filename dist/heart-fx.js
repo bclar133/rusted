@@ -80,7 +80,7 @@ function machinery(g,w,im,camera,reduced){
    const d=k==='belt'?1:-1
    draw(29,160,716,140,0,-3,b,b*.2)
    g.save();g.translate(b/2,b*.2)
-   for(let j of [-1,1]){g.save();g.translate(j*b*.27,0);draw(1092,624,92,242,-23,0,46,230);g.restore()}g.restore()
+   for(let j of [-1,1]){g.save();g.translate(j*b*.27,0);for(let y=-5;y<264;y+=117)draw(1092,624,92,242,-23,y,46,121);g.restore()}g.restore()
    for(let j=0;j<3;j++){
     g.save();g.translate(b*(.218+.277*j),b*.112);g.rotate(d*t*1.82);g.beginPath();g.arc(0,0,b*.049,0,TAU);g.clip()
     draw(150,203,76,77,-b*.052,-b*.052,b*.104,b*.104);g.restore()
@@ -93,26 +93,26 @@ function machinery(g,w,im,camera,reduced){
    draw(888,493,504,474,-4,-3,b+8,b*.95)
    const bottom=-378*(1-s.ram)
    g.save();g.translate(b/2,bottom)
-   draw(333,600,130,140,-29,-690,58,584)
+   for(let y=-710;y< -127;y+=60)draw(333,600,130,140,-29,y,58,58*140/130)
    draw(112,425,570,578,-b*.65,-b*1.31,b*1.30,b*1.32)
    if(s.warn||s.down){light(g,-b*.345,-.6*b,37,'#ff1300',.9);light(g,b*.345,-.6*b,37,'#ff1300',.9)}
    g.restore()
    if(s.warn){line(g,0,1,b,1,5,'#ff4a1e');light(g,b/2,0,85,'#ff4616',.46)}
   }else if(k==='spring'){
    g.drawImage(im.express_cars,907,260,580,205,0,8,b,b*.39)
-   g.drawImage(im.express_cars,934,224,526,41,0,0,b,18)
+   g.drawImage(im.express_cars,934,224,526,41,0,0,b,b*41/526)
    for(let j=-1;j<=1;j++)for(let d of [-1,1])line(g,b/2+29*j,3,b/2+29*j+10*d,12,4,'#77ffff')
   }else if(k==='drop'||k==='shelf'){
    if(s.drop>=.43){g.translate(0,1500*(s.drop-.43)**2);g.rotate((s.drop-.43)*.75)}
    else if(s.drop>0)g.translate(2*sin(96*t),0)
-   draw(898,497,472,89,0,-1,b,32)
+   draw(898,497,472,89,0,-1,b,b*89/472)
    if(k==='drop'){for(let i=10;i<b-12;i+=23)line(g,i,24,i+10,11,8,s.drop?'#ff4824':'#ffbf39')}
   }else{
-   const h=b*.395,ratio=b/714
+   const ratio=(b+2)/719,h=ratio*285
    for(let u of [.157,.501,.844]){
-    for(let z=h-8;z<730-y;z+=81)draw(865,251,58,59,u*b-29*ratio,z,58*ratio,82)
+    for(let z=h-8;z<730-y;z+=57*ratio)draw(865,251,58,59,u*b-29*ratio,z,58*ratio,59*ratio)
    }
-   draw(785,85,719,285,-1,-2,b+2,h+3)
+   draw(785,85,719,285,-1,-2,b+2,h)
   }
   g.restore()
  }

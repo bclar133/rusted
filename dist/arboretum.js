@@ -6,7 +6,9 @@ terrain.push({id:'memoryA',x:2280,width:140,top_y:400,collision:'optional_one_wa
  {id:'shieldKeeper',x:4890,width:140,top_y:210,collision:'optional_one_way'},{id:'shieldGroup',x:8550,width:140,top_y:270,collision:'optional_one_way'});
 const entities=[{type:'seed',x:1110,y:520,label:'1'},{type:'seed',x:5580,y:420,label:'2'},{type:'seed',x:8720,y:440,label:'3'},
  {type:'checkpoint',x:2180,y:560,label:'CP1'},{type:'checkpoint',x:4300,y:340,label:'CP2'},{type:'checkpoint',x:6770,y:430,label:'CP3'},
- {type:'routeControl',x:2410,y:560,label:'ROUTE WEST'},{type:'routeControl',x:3270,y:540,label:'ROUTE EAST'},{type:'routeControl',x:4110,y:340,label:'ROUTE UPPER'},
+ {type:'machine',x:2410,y:560,key:'cart',label:'Rail carriage'},
+ {type:'machine',x:3660,y:560,key:'lift',label:'Vertical lift'},
+ {type:'machine',x:7580,y:390,key:'shuttle',label:'East shuttle'},
  {type:'cache',x:2350,y:400,label:'CACHE A'},{type:'cache',x:6880,y:270,label:'CACHE B'},
  {type:'bloom',x:4960,y:210,label:'ARB_BLOOM0'},{type:'bloom',x:8620,y:270,label:'ARB_BLOOM1'},
  {type:'clockControl',x:10080,y:480,label:'CLOCK'},{type:'exit',x:10270,y:480,label:'EXIT'}];
@@ -18,26 +20,45 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 // Endpoint dwells give players time to board before a smooth journey in either direction.
 function shuttle(phase,low,high){const t=((phase%10)+10)%10;return t<1.4?low:t<5?low+(high-low)*(t-1.4)/3.6:t<6.4?high:high-(high-low)*(t-6.4)/3.6;}
 class ArborWorld extends root.MossWorld{
- constructor(saved=null){super(plan,saved);this.routing=saved?.routing==='lift'?'lift':'carriage';this.clockOn=!!saved?.clockOn;this.projectiles=[];
- this.shieldTime=clamp(saved?.shieldTime||0,0,6);this.bloomCooldown={...(saved?.bloomCooldown||{})};this.cartPhase=saved?.cartPhase||0;this.liftPhase=saved?.liftPhase||0;this.shuttlePhase=saved?.shuttlePhase||0;
+ constructor(saved=null){super(plan,saved);
+ // Migrate the old shared circuit only where the player already travelled.
+ const cp=this.checkpoint;
+ this.power={cart:cp>=2||saved?.routing==='lift',lift:cp>=2,shuttle:false,...saved?.power};
+ this.clockOn=!!saved?.clockOn;this.projectiles=[];
+ this.shieldTime=clamp(saved?.shieldTime||0,0,6);this.bloomCooldown={...(saved?.bloomCooldown||{})};
+ for(const key of ['cart','lift','shuttle'])this[key+'Phase']=this.power[key]?saved?.[key+'Phase']||0:0;
  this.platforms=[{id:'arbCart',x:2640,y:540,width:230,dx:0,dy:0},{id:'arbLift',x:3760,y:560,width:180,dx:0,dy:0},{id:'arbShuttle',x:7800,y:410,width:220,dx:0,dy:0}];this.platform=this.platforms[0];this.updatePlatform(0);}
  resetEnemies(){this.enemies=plan.enemies.map(e=>({...e,facing:-1,state:'patrol',timer:0,animTime:0,cooldown:2,defeatTime:0,attackX:e.x,attackY:e.y,dead:false}));}
  spawn(announce=true){super.spawn(announce);this.projectiles=[];this.shieldTime=0;this.bloomCooldown={};}
- snapshot(){return {...super.snapshot(),chapter:5,routing:this.routing,clockOn:this.clockOn,shieldTime:this.shieldTime,bloomCooldown:{...this.bloomCooldown},cartPhase:this.cartPhase,liftPhase:this.liftPhase,shuttlePhase:this.shuttlePhase};}
+ snapshot(){return {...super.snapshot(),chapter:5,power:{...this.power},clockOn:this.clockOn,shieldTime:this.shieldTime,bloomCooldown:{...this.bloomCooldown},cartPhase:this.cartPhase,liftPhase:this.liftPhase,shuttlePhase:this.shuttlePhase};}
  surfaces(){return [...this.terrain,...(this.platforms||[]).map(p=>({id:p.id,x:p.x,width:p.width,top_y:p.y,collision:'one_way'}))];}
  updatePlatform(dt){if(!this.platforms)return;const old=this.platforms.map(p=>({x:p.x,y:p.y}));
- if(this.routing==='carriage')this.cartPhase+=dt;else this.liftPhase+=dt;this.shuttlePhase+=dt;
+ if(this.power.cart)this.cartPhase+=dt;
+ if(this.power.lift)this.liftPhase+=dt;
+ if(this.power.shuttle)this.shuttlePhase+=dt;
  this.platforms[0].x=shuttle(this.cartPhase,2640,2940);this.platforms[1].y=shuttle(this.liftPhase,560,330);this.platforms[2].x=shuttle(this.shuttlePhase,7800,8110);
  this.platforms.forEach((p,i)=>{p.dx=p.x-old[i].x;p.dy=p.y-old[i].y;});}
  hurt(sourceX){return root.SkyWorld.prototype.hurt.call(this,sourceX);}
+ get objective(){
+  const x=this.player.x;
+  if(this.clockOn)return 'Reach the onward passage';
+  if(x<3190)return this.power.cart?'Ride the carriage across the gap':'Start the rail carriage at the switch';
+  if(x<4010)return this.power.lift?'Ride the lift to the upper landing':'Start the lift at the foot of the shaft';
+  if(x>7180&&x<8350)return this.power.shuttle?'Ride the east shuttle':'Start the east shuttle at the switch';
+  return this.seeds.size===3?'Synchronise the botanical clock':'Recover power seeds · '+this.seeds.size+'/3';
+ }
  interaction(){const p=this.player;for(const c of entities){if(Math.abs(p.x-c.x)>76||Math.abs(p.y-c.y)>90)continue;
- if(c.type==='routeControl')return {type:'routeControl',label:this.routing==='carriage'?'Route power to the lift':'Route power to the rail carriage'};
+ if(c.type==='machine'&&!this.power[c.key])return {type:c.type,key:c.key,name:c.label,label:'Start the '+c.label.toLowerCase()};
  if(c.type==='cache'&&!this.caches.has(c.label))return {type:'cache',id:c.label,label:'Recover an arboretum memory'};
  if(c.type==='clockControl'&&!this.clockOn)return {type:'clockControl',label:this.seeds.size===3?'Synchronise the botanical clock':`Clock synchroniser · ${this.seeds.size}/3 seeds`};
  if(c.type==='exit')return {type:'exit',label:'Open the passage beyond the arboretum'};
  }return null;}
  interact(){const i=this.interaction();if(!i)return;
- if(i.type==='routeControl'){this.routing=this.routing==='carriage'?'lift':'carriage';this.player.interact=.3;this.emit('arbRoute',{routing:this.routing});this.emit('save');}
+ if(i.type==='machine'){
+  this.power[i.key]=true;
+  this[i.key+'Phase']=1.4; // Start moving on the next tick, without the initial endpoint wait.
+  this.player.interact=.3;this.emit('machineStart',{name:i.name});this.emit('save');
+ }
  if(i.type==='cache'){this.caches.add(i.id);this.player.interact=.4;this.emit('cache',{id:i.id});this.emit('save');}
  if(i.type==='clockControl'){if(this.seeds.size<3){this.emit('notice',{text:'Recover three amber power seeds to synchronise the botanical clock.'});return;}this.clockOn=true;this.powered=true;this.emit('clockRestore');this.emit('save');}
  if(i.type==='exit'){if(!this.clockOn){this.emit('notice',{text:'Synchronise the botanical clock beside the gate first.'});return;}this.completed=true;this.emit('complete');this.emit('save');}}

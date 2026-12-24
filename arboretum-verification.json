@@ -1,7 +1,8 @@
 {
   "checks_passed": [
     "Region five has twelve enemies and only two high optional shields before hard encounters",
-    "Both shores and upper landing can switch power without switch spam or lost machinery state",
+    "All three machines start parked, with individual switches and no cross-power",
+    "Old saves do not energise a remote machine or strand the player",
     "Rail carriage carries a standing player through a full round trip without sliding",
     "Lift carries a player vertically through every phase and endpoint without drift",
     "Later timed shuttle is independent of the power switch and carries its rider",

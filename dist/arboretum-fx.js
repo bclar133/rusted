@@ -38,7 +38,7 @@ function environment(ctx,s,images,A,W,reduced){
  for(let base=-offset%1168-1168;base<W;base+=1168){root.RustedSkyFX.panorama(ctx,images.arb_background,base);root.RustedSkyFX.waterfall(ctx,base+tile*.153,720*.614,12,240,t,reduced);}
  botanicalClock(ctx,images,720-cam*.035,260,t,reduced,s.clockOn);
  for(const p of s.terrain){const x=p.x-cam;if(x>W+60||x+p.width< -60)continue;
-  const im=images.arb_terrain;if(!im)continue;const scale=p.width/im.width,top=(A.arboretum?.terrain.deckY||48)*scale;ctx.drawImage(im,x,p.top_y-top,p.width,im.height*scale);
+  const im=images.arb_terrain;if(!im)continue;root.RustedPlatforms.bays(ctx,im,x,p.top_y,p.width,A.arboretum?.terrain.deckY||48,460);
   for(let i=55;i<p.width;i+=145){const sway=Math.sin(t*1.2+i+p.x)*(reduced?.8:3);ctx.strokeStyle='#668451';ctx.lineWidth=1.3;ctx.beginPath();ctx.moveTo(x+i,p.top_y+11);ctx.quadraticCurveTo(x+i+sway,p.top_y+33,x+i+sway*1.5,p.top_y+53);ctx.stroke();}
  }
  // Rails are below the walking surface; only the illustrated carriage deck carries the player.
