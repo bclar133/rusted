@@ -2,7 +2,7 @@
 
 An illustrated 2D platformer about a small maintenance robot restoring an abandoned city reclaimed by nature.
 
-The nine playable regions are **The Waking Yard**, **Rootworks**, **The Flooded Exchange**, **Sky Gardens**, **Clockwork Arboretum**, **Stormglass Observatory**, **Magnetic Cathedral**, **Stonewake Quarry**, and **The Leviathan Express**. A tenth chapter is planned.
+The ten playable regions are **The Waking Yard**, **Rootworks**, **The Flooded Exchange**, **Sky Gardens**, **Clockwork Arboretum**, **Stormglass Observatory**, **Magnetic Cathedral**, **Stonewake Quarry**, **The Leviathan Express** and **The Heart Engine**.
 
 ## Play locally
 
@@ -40,11 +40,12 @@ node test-stormglass.cjs
 node test-magnetic.cjs
 node test-stonewake.cjs
 node test-express.cjs
+node test-heart.cjs
 node test-progression.cjs
 node test-loading.cjs
 ```
 
-These 157 checks cover movement, collisions, level traversal, bridge rotation, checkpoints, pumps, enemies, asset references and changing water animation frames. The Express test replays a complete, damage-free run from the inputs in `express-route.cjs`.
+These checks cover movement, collisions, level traversal, bridge rotation, checkpoints, pumps, enemies, asset references and changing water animation frames. The Express test replays a complete, damage-free run from the inputs in `express-route.cjs`.
 
 ## Project layout
 
@@ -81,3 +82,15 @@ Finish Stonewake Quarry to board the train. Steer right as the teal springs laun
 Collect all three power seeds and press **E** or **Enter** at the whistle. Outrun the collapsing track and jump from the locomotive onto the Leviathan’s brow. A missed escape sends you back to the whistle with your seeds. Replaying from the map starts at the first carriage.
 
 Earn three stars for a damage-free, death-free finish within 1:12, two for finishing within 1:50, or one for any other finish.
+
+## Chapter ten · The Heart Engine
+
+Finish the Leviathan Express to open the final chapter. Jump from the Leviathan to the storm gate. Collect three seeds through the forge. Dodge the presses when the red lamps flare and leave striped platforms within 0.43 seconds. Press **E** at the brass altar to save the arena checkpoint.
+
+Lure the Last Gardener onto either blue disc, dodge when the target locks red, then jump onto the glowing fist. Steer towards the exposed core as it launches you. Jump over shockwaves, get above the floor for the cannon and keep moving once the fire markers appear. After six successful hits, approach the open hand and press **E**. The timer freezes during the ending. Press **E** after seven seconds to skip it.
+
+A clean run within 3:30 earns three stars. Finish within 5:00 for two, or finish at any pace for one. Continue resumes an unfinished run at its checkpoint. Replaying from the map always starts on the Leviathan. A retry in the arena restarts the boss at full strength.
+
+The restored city appears on the main menu after completion. All 30 stars grant a golden casing on subsequent runs. Collect 20 unique memories across the campaign to open the art gallery in Settings. Existing memories are imported from the chapter saves on this browser.
+
+Run `node test-heart.cjs` to replay the recorded inputs in `heart-route.cjs` and verify the arena, rewards and ending.

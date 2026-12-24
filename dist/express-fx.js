@@ -292,5 +292,5 @@ function environment(g,s,im,A,W,reduced){
  landing(g,s,im.express_crown,t);
  streaks(g,t,W,reduced)
 }
-root.ExpressFX={environment,enemy}
+root.ExpressFX={environment,enemy,landing,whale}
 })(typeof window!=='undefined'?window:globalThis)

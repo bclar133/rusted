@@ -121,6 +121,7 @@ function init(images){
    const look=reduced?0:-.056*sin(t*1.69)*(1-sat(speed/175))
    ctx.save()
    if(!menu&&p.invuln>0&&!sleep&&!p.dead) ctx.globalAlpha*=reduced?.86:.81+.19*cos(t*14)
+   if(p.golden)ctx.filter="sepia(1) saturate(2.8) brightness(1.17)"
    drawHero(ctx,x,y,1,t,{speed,dist:step.dist,dir:menu?1:p.facing,air,vy:p.vy,
      crouch:impact,tilt:look-stunned*.44+reach*.19,reach,sleep,hit:stunned})
    ctx.restore()
@@ -147,7 +148,7 @@ function init(images){
    }
    ctx.restore()
  }
- return {player,warden}
+ return {player,warden,drawHero}
 }
 root.RustedActors={init,advance}
 
